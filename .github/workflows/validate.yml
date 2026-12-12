@@ -1,0 +1,46 @@
+name: Validate
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    name: Build, reason, query
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v5
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      # Owlready2 runs HermiT with whatever `java` is on PATH.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Rebuild the ontology (installs requirements)
+        run: make build
+
+      - name: Committed ontology files match the builder
+        run: |
+          git diff --exit-code
+          test -z "$(git status --porcelain)"
+
+      - name: HermiT, DL queries, SPARQL and rubric checks
+        run: make validate
+
+      - uses: actions/upload-artifact@v6
+        if: always()
+        with:
+          name: validation-results
+          path: results/
+          if-no-files-found: error
