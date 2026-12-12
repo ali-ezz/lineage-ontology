@@ -1,0 +1,3 @@
+# Lineage — a family-tree ontology
+
+**Lineage** is an OWL 2 DL genealogy ontology built for Protégé and the HermiT reasoner: four generations of the (fictional) Egyptian El-Masry family, with transitive ancestry, symmetric marriage and siblinghood, defined classes such as *Grandparent* and *ParentOfMany*, nine DL queries and eight SPARQL queries. Open [`ontology/lineage.owl`](ontology/lineage.owl) in Protégé 5.6, or run `make validate` to reason over it with HermiT and check every requirement automatically; the design is described in [`docs/DESIGN.md`](docs/DESIGN.md). Code is MIT-licensed ([LICENSE](LICENSE)); the ontology and its data are licensed CC BY 4.0, as declared in the ontology header.

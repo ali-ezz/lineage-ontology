@@ -1,0 +1,4 @@
+# Python 3.10+ and a Java runtime (8 or newer) on PATH are required.
+# Owlready2 bundles the HermiT reasoner (and the OWL API it is built on).
+owlready2==0.51
+rdflib==7.6.0
