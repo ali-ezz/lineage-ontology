@@ -1,0 +1,922 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix lin: <https://ali-ezz.github.io/lineage-ontology/lineage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:description a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:title a owl:AnnotationProperty .
+
+<https://ali-ezz.github.io/lineage-ontology/lineage> a owl:Ontology ;
+    rdfs:label "Lineage ontology"@en ;
+    dcterms:created "2026-12-12"^^xsd:string ;
+    dcterms:creator "Ali Ezz"^^xsd:string ;
+    dcterms:description "An OWL 2 DL ontology of family relationships. It models people, their parents, children, spouses and siblings, where they were born and live, and what they do. Ancestry is transitive, marriage and siblinghood are symmetric, and defined classes such as Parent, Grandparent and ParentOfMany are recognised automatically by a DL reasoner (HermiT). The ABox describes four generations of the fictional Egyptian El-Masry family."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:title "Lineage: a family-tree (genealogy) ontology"@en ;
+    rdfs:comment "Built for DSC404 Knowledgebase Management Systems (Fall 2026). Generated from scripts/build_ontology.py; do not edit by hand."@en ;
+    owl:versionIRI <https://ali-ezz.github.io/lineage-ontology/lineage/1.0.0> ;
+    owl:versionInfo "1.0.0"^^xsd:string .
+
+lin:DeceasedPerson a owl:Class ;
+    rdfs:label "Deceased person"@en ;
+    rdfs:comment "Defined class: a person who has a recorded date of death."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:deathDate ;
+                        owl:someValuesFrom xsd:dateTime ] ) ] .
+
+lin:EgyptianBorn a owl:Class ;
+    rdfs:label "Egyptian-born person"@en ;
+    rdfs:comment "Defined class: a person born in a place that lies (transitively) in Egypt."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:bornIn ;
+                        owl:someValuesFrom [ a owl:Restriction ;
+                                owl:hasValue lin:Egypt ;
+                                owl:onProperty lin:locatedIn ] ] ) ] .
+
+lin:Father a owl:Class ;
+    rdfs:label "Father"@en ;
+    rdfs:comment "Defined class: a male parent."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Male lin:Parent ) ] .
+
+lin:Grandchild a owl:Class ;
+    rdfs:label "Grandchild"@en ;
+    rdfs:comment "Defined class: a person who has a parent who in turn has a parent."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:hasParent ;
+                        owl:someValuesFrom [ a owl:Restriction ;
+                                owl:onProperty lin:hasParent ;
+                                owl:someValuesFrom lin:Person ] ] ) ] .
+
+lin:Grandparent a owl:Class ;
+    rdfs:label "Grandparent"@en ;
+    rdfs:comment "Defined class: a person who has a child who in turn has a child."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:hasChild ;
+                        owl:someValuesFrom [ a owl:Restriction ;
+                                owl:onProperty lin:hasChild ;
+                                owl:someValuesFrom lin:Person ] ] ) ] .
+
+lin:GreatGrandparent a owl:Class ;
+    rdfs:label "Great-grandparent"@en ;
+    rdfs:comment "Defined class: a person with a great-grandchild (three generations down)."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:hasChild ;
+                        owl:someValuesFrom [ a owl:Restriction ;
+                                owl:onProperty lin:hasChild ;
+                                owl:someValuesFrom [ a owl:Restriction ;
+                                        owl:onProperty lin:hasChild ;
+                                        owl:someValuesFrom lin:Person ] ] ] ) ] .
+
+lin:MarriedPerson a owl:Class ;
+    rdfs:label "Married person"@en ;
+    rdfs:comment "Defined class: a person who is married to someone."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:marriedTo ;
+                        owl:someValuesFrom lin:Person ] ) ] .
+
+lin:Mother a owl:Class ;
+    rdfs:label "Mother"@en ;
+    rdfs:comment "Defined class: a female parent."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Female lin:Parent ) ] .
+
+lin:ParentOfMany a owl:Class ;
+    rdfs:label "Parent of many"@en ;
+    rdfs:comment "Defined class: a person with at least two (distinct) children."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+                        owl:onClass lin:Person ;
+                        owl:onProperty lin:hasChild ] ) ] .
+
+lin:arabicName a owl:DatatypeProperty ;
+    rdfs:label "Arabic name"@en ;
+    rdfs:comment "Full name written in Arabic script."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:string .
+
+lin:firstName a owl:DatatypeProperty ;
+    rdfs:label "first name"@en ;
+    rdfs:comment "Given name in Latin script."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:string .
+
+lin:generation a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "generation"@en ;
+    rdfs:comment "Generation number within the family tree (1 = eldest)."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:integer .
+
+lin:hasFather a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has father"@en ;
+    rdfs:comment "Functional: a person has at most one father."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Male ;
+    rdfs:subPropertyOf lin:hasParent .
+
+lin:hasGrandchild a owl:ObjectProperty ;
+    rdfs:label "has grandchild"@en ;
+    rdfs:comment "Inverse of hasGrandparent."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:ancestorOf ;
+    owl:inverseOf lin:hasGrandparent .
+
+lin:hasMother a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has mother"@en ;
+    rdfs:comment "Functional: a person has at most one mother."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Female ;
+    rdfs:subPropertyOf lin:hasParent .
+
+lin:hasOccupation a owl:ObjectProperty ;
+    rdfs:label "has occupation"@en ;
+    rdfs:comment "A person's profession or role."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Occupation .
+
+lin:heightCm a owl:DatatypeProperty ;
+    rdfs:label "height (cm)"@en ;
+    rdfs:comment "Body height in centimetres."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:decimal .
+
+lin:isLiving a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "is living"@en ;
+    rdfs:comment "Whether the person is alive."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:boolean .
+
+lin:lastName a owl:DatatypeProperty ;
+    rdfs:label "last name"@en ;
+    rdfs:comment "Family name in Latin script."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:string .
+
+lin:latitude a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "latitude"@en ;
+    rdfs:comment "WGS84 latitude in decimal degrees."@en ;
+    rdfs:domain lin:Place ;
+    rdfs:range xsd:decimal .
+
+lin:livesIn a owl:ObjectProperty ;
+    rdfs:label "lives in"@en ;
+    rdfs:comment "The place where a (living) person currently resides."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Place .
+
+lin:longitude a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "longitude"@en ;
+    rdfs:comment "WGS84 longitude in decimal degrees."@en ;
+    rdfs:domain lin:Place ;
+    rdfs:range xsd:decimal .
+
+lin:marriageDate a owl:DatatypeProperty ;
+    rdfs:label "marriage date"@en ;
+    rdfs:comment "Date of the person's (current) marriage."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:dateTime .
+
+lin:population a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "population"@en ;
+    rdfs:comment "Approximate population of a place."@en ;
+    rdfs:domain lin:Place ;
+    rdfs:range xsd:integer .
+
+lin:sector a owl:DatatypeProperty ;
+    rdfs:label "sector"@en ;
+    rdfs:comment "Economic sector an occupation belongs to."@en ;
+    rdfs:domain lin:Occupation ;
+    rdfs:range xsd:string .
+
+lin:siblingOf a owl:IrreflexiveProperty,
+        owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "sibling of"@en ;
+    rdfs:comment "Symmetric and irreflexive: if x is a sibling of y then y is a sibling of x."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person .
+
+lin:Adam_ElMasry a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "آدم المصري"@ar,
+        "Adam El-Masry"@en ;
+    lin:arabicName "آدم المصري"^^xsd:string ;
+    lin:birthDate "2008-07-15T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Adam"^^xsd:string ;
+    lin:generation 4 ;
+    lin:hasFather lin:Omar_ElMasry ;
+    lin:hasMother lin:Laila_Mostafa ;
+    lin:hasOccupation lin:Student ;
+    lin:heightCm 170.0 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:London ;
+    lin:siblingOf lin:Mariam_ElMasry .
+
+lin:Karim_ElMasry a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "كريم المصري"@ar,
+        "Karim El-Masry"@en ;
+    lin:arabicName "كريم المصري"^^xsd:string ;
+    lin:birthDate "1990-10-01T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Karim"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasFather lin:Youssef_ElMasry ;
+    lin:hasMother lin:Nadia_Saleh ;
+    lin:hasOccupation lin:DataScientist ;
+    lin:heightCm 183.0 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:Cairo .
+
+lin:Ziad_Ibrahim a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "زياد إبراهيم"@ar,
+        "Ziad Ibrahim"@en ;
+    lin:arabicName "زياد إبراهيم"^^xsd:string ;
+    lin:birthDate "2010-05-05T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Ziad"^^xsd:string ;
+    lin:generation 4 ;
+    lin:hasFather lin:Mostafa_Ibrahim ;
+    lin:hasMother lin:Hana_Abdelrahman ;
+    lin:hasOccupation lin:Student ;
+    lin:heightCm 158.0 ;
+    lin:isLiving true ;
+    lin:lastName "Ibrahim"^^xsd:string ;
+    lin:livesIn lin:Giza ;
+    lin:siblingOf lin:Salma_Ibrahim .
+
+lin:birthDate a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "birth date"@en ;
+    rdfs:comment "Date of birth."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:dateTime .
+
+lin:deathDate a owl:DatatypeProperty,
+        owl:FunctionalProperty ;
+    rdfs:label "death date"@en ;
+    rdfs:comment "Date of death (only for deceased people)."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range xsd:dateTime .
+
+lin:hasGrandparent a owl:ObjectProperty ;
+    rdfs:label "has grandparent"@en ;
+    rdfs:comment "Inferred through the property chain hasParent o hasParent."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:descendantOf ;
+    owl:propertyChainAxiom ( lin:hasParent lin:hasParent ) .
+
+lin:Accountant a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "محاسب"@ar,
+        "Accountant"@en ;
+    lin:sector "Finance"^^xsd:string .
+
+lin:AlexandriaGovernorate a owl:NamedIndividual,
+        lin:Governorate ;
+    rdfs:label "محافظة الإسكندرية"@ar,
+        "Alexandria Governorate"@en ;
+    lin:latitude 31.2001 ;
+    lin:locatedIn lin:Egypt ;
+    lin:longitude 29.9187 ;
+    lin:population 5500000 .
+
+lin:Architect a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "مهندس معماري"@ar,
+        "Architect"@en ;
+    lin:sector "Engineering"^^xsd:string .
+
+lin:CairoGovernorate a owl:NamedIndividual,
+        lin:Governorate ;
+    rdfs:label "محافظة القاهرة"@ar,
+        "Cairo Governorate"@en ;
+    lin:latitude 30.0444 ;
+    lin:locatedIn lin:Egypt ;
+    lin:longitude 31.2357 ;
+    lin:population 10300000 .
+
+lin:DakahliaGovernorate a owl:NamedIndividual,
+        lin:Governorate ;
+    rdfs:label "محافظة الدقهلية"@ar,
+        "Dakahlia Governorate"@en ;
+    lin:latitude 31.0409 ;
+    lin:locatedIn lin:Egypt ;
+    lin:longitude 31.3785 ;
+    lin:population 7000000 .
+
+lin:DataScientist a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "عالم بيانات"@ar,
+        "Data scientist"@en ;
+    lin:sector "Technology"^^xsd:string .
+
+lin:Farmer a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "مزارع"@ar,
+        "Farmer"@en ;
+    lin:sector "Agriculture"^^xsd:string .
+
+lin:GharbiaGovernorate a owl:NamedIndividual,
+        lin:Governorate ;
+    rdfs:label "محافظة الغربية"@ar,
+        "Gharbia Governorate"@en ;
+    lin:latitude 30.8754 ;
+    lin:locatedIn lin:Egypt ;
+    lin:longitude 31.0335 ;
+    lin:population 5500000 .
+
+lin:GizaGovernorate a owl:NamedIndividual,
+        lin:Governorate ;
+    rdfs:label "محافظة الجيزة"@ar,
+        "Giza Governorate"@en ;
+    lin:latitude 29.987 ;
+    lin:locatedIn lin:Egypt ;
+    lin:longitude 31.2118 ;
+    lin:population 9500000 .
+
+lin:Homemaker a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "ربة منزل"@ar,
+        "Homemaker"@en ;
+    lin:sector "Household"^^xsd:string .
+
+lin:Journalist a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "صحفي"@ar,
+        "Journalist"@en ;
+    lin:sector "Media"^^xsd:string .
+
+lin:Lawyer a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "محامٍ"@ar,
+        "Lawyer"@en ;
+    lin:sector "Law"^^xsd:string .
+
+lin:Mansoura a owl:NamedIndividual,
+        lin:City ;
+    rdfs:label "المنصورة"@ar,
+        "Mansoura"@en ;
+    lin:latitude 31.0409 ;
+    lin:locatedIn lin:DakahliaGovernorate ;
+    lin:longitude 31.3785 ;
+    lin:population 550000 .
+
+lin:Mariam_ElMasry a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "مريم المصري"@ar,
+        "Mariam El-Masry"@en ;
+    lin:arabicName "مريم المصري"^^xsd:string ;
+    lin:birthDate "2011-12-03T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Mariam"^^xsd:string ;
+    lin:generation 4 ;
+    lin:hasFather lin:Omar_ElMasry ;
+    lin:hasMother lin:Laila_Mostafa ;
+    lin:hasOccupation lin:Student ;
+    lin:heightCm 152.0 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:London ;
+    lin:siblingOf lin:Yasmin_ElMasry .
+
+lin:Parent a owl:Class ;
+    rdfs:label "Parent"@en ;
+    rdfs:comment "Defined class: a person who has at least one child."@en ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:hasChild ;
+                        owl:someValuesFrom lin:Person ] ) ] .
+
+lin:Pharmacist a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "صيدلي"@ar,
+        "Pharmacist"@en ;
+    lin:sector "Healthcare"^^xsd:string .
+
+lin:Salma_Ibrahim a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "سلمى إبراهيم"@ar,
+        "Salma Ibrahim"@en ;
+    lin:arabicName "سلمى إبراهيم"^^xsd:string ;
+    lin:birthDate "2013-09-14T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Giza ;
+    lin:firstName "Salma"^^xsd:string ;
+    lin:generation 4 ;
+    lin:hasFather lin:Mostafa_Ibrahim ;
+    lin:hasMother lin:Hana_Abdelrahman ;
+    lin:hasOccupation lin:Student ;
+    lin:heightCm 141.0 ;
+    lin:isLiving true ;
+    lin:lastName "Ibrahim"^^xsd:string ;
+    lin:livesIn lin:Giza .
+
+lin:Sara_ElMasry a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "سارة المصري"@ar,
+        "Sara El-Masry"@en ;
+    lin:arabicName "سارة المصري"^^xsd:string ;
+    lin:birthDate "1982-11-05T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Alexandria ;
+    lin:firstName "Sara"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasFather lin:Ahmed_ElMasry ;
+    lin:hasMother lin:Aisha_Farouk ;
+    lin:hasOccupation lin:Architect ;
+    lin:heightCm 167.5 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:Alexandria .
+
+lin:SoftwareEngineer a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "مهندس برمجيات"@ar,
+        "Software engineer"@en ;
+    lin:sector "Technology"^^xsd:string .
+
+lin:Tarek_Abdelrahman a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "طارق عبد الرحمن"@ar,
+        "Tarek Abdelrahman"@en ;
+    lin:arabicName "طارق عبد الرحمن"^^xsd:string ;
+    lin:birthDate "1985-03-22T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Tarek"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasFather lin:Khaled_Abdelrahman ;
+    lin:hasMother lin:Mona_ElMasry ;
+    lin:hasOccupation lin:Journalist ;
+    lin:heightCm 177.0 ;
+    lin:isLiving true ;
+    lin:lastName "Abdelrahman"^^xsd:string ;
+    lin:livesIn lin:Cairo .
+
+lin:UnitedKingdom a owl:NamedIndividual,
+        lin:Country ;
+    rdfs:label "المملكة المتحدة"@ar,
+        "United Kingdom"@en ;
+    lin:latitude 55.3781 ;
+    lin:longitude -3.436 ;
+    lin:population 68000000 .
+
+lin:Yasmin_ElMasry a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "ياسمين المصري"@ar,
+        "Yasmin El-Masry"@en ;
+    lin:arabicName "ياسمين المصري"^^xsd:string ;
+    lin:birthDate "2016-02-19T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:London ;
+    lin:firstName "Yasmin"^^xsd:string ;
+    lin:generation 4 ;
+    lin:hasFather lin:Omar_ElMasry ;
+    lin:hasMother lin:Laila_Mostafa ;
+    lin:hasOccupation lin:Student ;
+    lin:heightCm 128.5 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:London .
+
+lin:bornIn a owl:FunctionalProperty,
+        owl:ObjectProperty ;
+    rdfs:label "born in"@en ;
+    rdfs:comment "Functional: the single place where a person was born."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Place .
+
+lin:descendantOf a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:label "descendant of"@en ;
+    rdfs:comment "Transitive inverse of ancestorOf."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:inverseOf lin:ancestorOf .
+
+lin:marriedTo a owl:IrreflexiveProperty,
+        owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "married to"@en ;
+    rdfs:comment "Symmetric and irreflexive: if x is married to y then y is married to x."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person .
+
+lin:Ahmed_ElMasry a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "أحمد المصري"@ar,
+        "Ahmed El-Masry"@en ;
+    lin:arabicName "أحمد المصري"^^xsd:string ;
+    lin:birthDate "1952-01-10T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Tanta ;
+    lin:firstName "Ahmed"^^xsd:string ;
+    lin:generation 2 ;
+    lin:hasFather lin:Mahmoud_ElMasry ;
+    lin:hasMother lin:Fatma_Hassan ;
+    lin:hasOccupation lin:CivilEngineer ;
+    lin:heightCm 176.0 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:Alexandria ;
+    lin:marriageDate "1976-10-15T00:00:00"^^xsd:dateTime ;
+    lin:marriedTo lin:Aisha_Farouk ;
+    lin:siblingOf lin:Mona_ElMasry .
+
+lin:CivilEngineer a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "مهندس مدني"@ar,
+        "Civil engineer"@en ;
+    lin:sector "Engineering"^^xsd:string .
+
+lin:Khaled_Abdelrahman a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "خالد عبد الرحمن"@ar,
+        "Khaled Abdelrahman"@en ;
+    lin:arabicName "خالد عبد الرحمن"^^xsd:string ;
+    lin:birthDate "1950-12-12T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:deathDate "2019-03-03T00:00:00"^^xsd:dateTime ;
+    lin:firstName "Khaled"^^xsd:string ;
+    lin:generation 2 ;
+    lin:hasOccupation lin:Accountant ;
+    lin:heightCm 174.5 ;
+    lin:isLiving false ;
+    lin:lastName "Abdelrahman"^^xsd:string ;
+    lin:marriageDate "1977-04-20T00:00:00"^^xsd:dateTime ;
+    lin:marriedTo lin:Mona_ElMasry .
+
+lin:Mostafa_Ibrahim a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "مصطفى إبراهيم"@ar,
+        "Mostafa Ibrahim"@en ;
+    lin:arabicName "مصطفى إبراهيم"^^xsd:string ;
+    lin:birthDate "1976-08-08T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Giza ;
+    lin:firstName "Mostafa"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasOccupation lin:CivilEngineer ;
+    lin:heightCm 178.0 ;
+    lin:isLiving true ;
+    lin:lastName "Ibrahim"^^xsd:string ;
+    lin:livesIn lin:Giza ;
+    lin:marriageDate "2008-02-14T00:00:00"^^xsd:dateTime ;
+    lin:marriedTo lin:Hana_Abdelrahman .
+
+lin:Nadia_Saleh a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "نادية صالح"@ar,
+        "Nadia Saleh"@en ;
+    lin:arabicName "نادية صالح"^^xsd:string ;
+    lin:birthDate "1963-02-14T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Giza ;
+    lin:firstName "Nadia"^^xsd:string ;
+    lin:generation 2 ;
+    lin:hasOccupation lin:Pharmacist ;
+    lin:heightCm 164.0 ;
+    lin:isLiving true ;
+    lin:lastName "Saleh"^^xsd:string ;
+    lin:livesIn lin:Cairo ;
+    lin:marriageDate "1988-07-07T00:00:00"^^xsd:dateTime .
+
+lin:Physician a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "طبيب"@ar,
+        "Physician"@en ;
+    lin:sector "Healthcare"^^xsd:string .
+
+lin:Teacher a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "معلم"@ar,
+        "Teacher"@en ;
+    lin:sector "Education"^^xsd:string .
+
+lin:Youssef_ElMasry a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "يوسف المصري"@ar,
+        "Youssef El-Masry"@en ;
+    lin:arabicName "يوسف المصري"^^xsd:string ;
+    lin:birthDate "1960-08-30T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Youssef"^^xsd:string ;
+    lin:generation 2 ;
+    lin:hasFather lin:Mahmoud_ElMasry ;
+    lin:hasMother lin:Fatma_Hassan ;
+    lin:hasOccupation lin:Lawyer ;
+    lin:heightCm 180.0 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:Cairo ;
+    lin:marriageDate "1988-07-07T00:00:00"^^xsd:dateTime ;
+    lin:marriedTo lin:Nadia_Saleh .
+
+lin:ancestorOf a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:label "ancestor of"@en ;
+    rdfs:comment "Transitive: x is an ancestor of y if x is y's parent, grandparent, and so on."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person .
+
+lin:Aisha_Farouk a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "عائشة فاروق"@ar,
+        "Aisha Farouk"@en ;
+    lin:arabicName "عائشة فاروق"^^xsd:string ;
+    lin:birthDate "1956-09-03T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Alexandria ;
+    lin:firstName "Aisha"^^xsd:string ;
+    lin:generation 2 ;
+    lin:hasOccupation lin:Physician ;
+    lin:heightCm 162.0 ;
+    lin:isLiving true ;
+    lin:lastName "Farouk"^^xsd:string ;
+    lin:livesIn lin:Alexandria ;
+    lin:marriageDate "1976-10-15T00:00:00"^^xsd:dateTime .
+
+lin:Hana_Abdelrahman a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "هنا عبد الرحمن"@ar,
+        "Hana Abdelrahman"@en ;
+    lin:arabicName "هنا عبد الرحمن"^^xsd:string ;
+    lin:birthDate "1979-06-09T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Cairo ;
+    lin:firstName "Hana"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasFather lin:Khaled_Abdelrahman ;
+    lin:hasMother lin:Mona_ElMasry ;
+    lin:hasOccupation lin:Physician ;
+    lin:heightCm 163.0 ;
+    lin:isLiving true ;
+    lin:lastName "Abdelrahman"^^xsd:string ;
+    lin:livesIn lin:Giza ;
+    lin:marriageDate "2008-02-14T00:00:00"^^xsd:dateTime ;
+    lin:siblingOf lin:Tarek_Abdelrahman .
+
+lin:Mahmoud_ElMasry a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "محمود المصري"@ar,
+        "Mahmoud El-Masry"@en ;
+    lin:arabicName "محمود المصري"^^xsd:string ;
+    lin:birthDate "1928-03-14T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Tanta ;
+    lin:deathDate "2001-11-02T00:00:00"^^xsd:dateTime ;
+    lin:firstName "Mahmoud"^^xsd:string ;
+    lin:generation 1 ;
+    lin:hasOccupation lin:Farmer ;
+    lin:heightCm 172.0 ;
+    lin:isLiving false ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:marriageDate "1950-06-01T00:00:00"^^xsd:dateTime ;
+    lin:marriedTo lin:Fatma_Hassan .
+
+lin:Omar_ElMasry a owl:NamedIndividual,
+        lin:Male ;
+    rdfs:label "عمر المصري"@ar,
+        "Omar El-Masry"@en ;
+    lin:arabicName "عمر المصري"^^xsd:string ;
+    lin:birthDate "1978-04-18T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Alexandria ;
+    lin:firstName "Omar"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasFather lin:Ahmed_ElMasry ;
+    lin:hasMother lin:Aisha_Farouk ;
+    lin:hasOccupation lin:SoftwareEngineer ;
+    lin:heightCm 181.5 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:London ;
+    lin:marriageDate "2006-09-09T00:00:00"^^xsd:dateTime ;
+    lin:marriedTo lin:Laila_Mostafa ;
+    lin:siblingOf lin:Sara_ElMasry .
+
+lin:locatedIn a owl:ObjectProperty,
+        owl:TransitiveProperty ;
+    rdfs:label "located in"@en ;
+    rdfs:comment "Transitive part-of relation between places (city → governorate → country)."@en ;
+    rdfs:domain lin:Place ;
+    rdfs:range lin:Place .
+
+lin:Fatma_Hassan a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "فاطمة حسن"@ar,
+        "Fatma Hassan"@en ;
+    lin:arabicName "فاطمة حسن"^^xsd:string ;
+    lin:birthDate "1932-07-21T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Tanta ;
+    lin:deathDate "2010-05-09T00:00:00"^^xsd:dateTime ;
+    lin:firstName "Fatma"^^xsd:string ;
+    lin:generation 1 ;
+    lin:hasOccupation lin:Homemaker ;
+    lin:heightCm 158.5 ;
+    lin:isLiving false ;
+    lin:lastName "Hassan"^^xsd:string ;
+    lin:marriageDate "1950-06-01T00:00:00"^^xsd:dateTime .
+
+lin:Laila_Mostafa a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "ليلى مصطفى"@ar,
+        "Laila Mostafa"@en ;
+    lin:arabicName "ليلى مصطفى"^^xsd:string ;
+    lin:birthDate "1981-01-27T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Mansoura ;
+    lin:firstName "Laila"^^xsd:string ;
+    lin:generation 3 ;
+    lin:hasOccupation lin:Teacher ;
+    lin:heightCm 165.0 ;
+    lin:isLiving true ;
+    lin:lastName "Mostafa"^^xsd:string ;
+    lin:livesIn lin:London ;
+    lin:marriageDate "2006-09-09T00:00:00"^^xsd:dateTime .
+
+lin:Mona_ElMasry a owl:NamedIndividual,
+        lin:Female ;
+    rdfs:label "منى المصري"@ar,
+        "Mona El-Masry"@en ;
+    lin:arabicName "منى المصري"^^xsd:string ;
+    lin:birthDate "1955-05-25T00:00:00"^^xsd:dateTime ;
+    lin:bornIn lin:Tanta ;
+    lin:firstName "Mona"^^xsd:string ;
+    lin:generation 2 ;
+    lin:hasFather lin:Mahmoud_ElMasry ;
+    lin:hasMother lin:Fatma_Hassan ;
+    lin:hasOccupation lin:Teacher ;
+    lin:heightCm 160.5 ;
+    lin:isLiving true ;
+    lin:lastName "El-Masry"^^xsd:string ;
+    lin:livesIn lin:Cairo ;
+    lin:marriageDate "1977-04-20T00:00:00"^^xsd:dateTime ;
+    lin:siblingOf lin:Youssef_ElMasry .
+
+lin:Tanta a owl:NamedIndividual,
+        lin:City ;
+    rdfs:label "طنطا"@ar,
+        "Tanta"@en ;
+    lin:latitude 30.7865 ;
+    lin:locatedIn lin:GharbiaGovernorate ;
+    lin:longitude 31.0004 ;
+    lin:population 660000 .
+
+lin:Country a owl:Class ;
+    rdfs:label "Country"@en ;
+    rdfs:comment "A sovereign country."@en ;
+    rdfs:subClassOf lin:Place .
+
+lin:Governorate a owl:Class ;
+    rdfs:label "Governorate"@en ;
+    rdfs:comment "A first-level administrative division (e.g. an Egyptian governorate)."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty lin:locatedIn ;
+            owl:someValuesFrom lin:Country ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom lin:Country ;
+            owl:onProperty lin:locatedIn ],
+        lin:Place .
+
+lin:Student a owl:NamedIndividual,
+        lin:Occupation ;
+    rdfs:label "طالب"@ar,
+        "Student"@en ;
+    lin:sector "Education"^^xsd:string .
+
+lin:Alexandria a owl:NamedIndividual,
+        lin:City ;
+    rdfs:label "الإسكندرية"@ar,
+        "Alexandria"@en ;
+    lin:latitude 31.2001 ;
+    lin:locatedIn lin:AlexandriaGovernorate ;
+    lin:longitude 29.9187 ;
+    lin:population 5200000 .
+
+lin:City a owl:Class ;
+    rdfs:label "City"@en ;
+    rdfs:comment "A city or town."@en ;
+    rdfs:subClassOf [ a owl:Restriction ;
+            owl:onProperty lin:locatedIn ;
+            owl:someValuesFrom lin:Country ],
+        lin:Place .
+
+lin:Egypt a owl:NamedIndividual,
+        lin:Country ;
+    rdfs:label "مصر"@ar,
+        "Egypt"@en ;
+    lin:latitude 26.8206 ;
+    lin:longitude 30.8025 ;
+    lin:population 107000000 .
+
+lin:London a owl:NamedIndividual,
+        lin:City ;
+    rdfs:label "لندن"@ar,
+        "London"@en ;
+    lin:latitude 51.5074 ;
+    lin:locatedIn lin:UnitedKingdom ;
+    lin:longitude -0.1278 ;
+    lin:population 8900000 .
+
+lin:hasParent a owl:AsymmetricProperty,
+        owl:ObjectProperty ;
+    rdfs:label "has parent"@en ;
+    rdfs:comment "Links a person to each of their (biological) parents. Inverse of hasChild."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:descendantOf ;
+    owl:inverseOf lin:hasChild .
+
+lin:Giza a owl:NamedIndividual,
+        lin:City ;
+    rdfs:label "الجيزة"@ar,
+        "Giza"@en ;
+    lin:latitude 30.0131 ;
+    lin:locatedIn lin:GizaGovernorate ;
+    lin:longitude 31.2089 ;
+    lin:population 4400000 .
+
+lin:hasChild a owl:ObjectProperty ;
+    rdfs:label "has child"@en ;
+    rdfs:comment "Links a parent to each of their children."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:ancestorOf .
+
+lin:Place a owl:Class ;
+    rdfs:label "Place"@en ;
+    rdfs:comment "A geographic location where people are born or live."@en .
+
+lin:Male a owl:Class ;
+    rdfs:label "Male"@en ;
+    rdfs:comment "A male person."@en ;
+    rdfs:subClassOf lin:Person ;
+    owl:disjointWith lin:Female .
+
+lin:Cairo a owl:NamedIndividual,
+        lin:City ;
+    rdfs:label "القاهرة"@ar,
+        "Cairo"@en ;
+    lin:latitude 30.0444 ;
+    lin:locatedIn lin:CairoGovernorate ;
+    lin:longitude 31.2357 ;
+    lin:population 10000000 .
+
+lin:Female a owl:Class ;
+    rdfs:label "Female"@en ;
+    rdfs:comment "A female person."@en ;
+    rdfs:subClassOf lin:Person .
+
+lin:Occupation a owl:Class ;
+    rdfs:label "Occupation"@en ;
+    rdfs:comment "A profession or role a person has."@en .
+
+lin:Person a owl:Class ;
+    rdfs:label "Person"@en ;
+    rdfs:comment "A human being recorded in the family tree."@en ;
+    rdfs:subClassOf [ a owl:Class ;
+            owl:unionOf ( lin:Male lin:Female ) ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "2"^^xsd:nonNegativeInteger ;
+            owl:onClass lin:Person ;
+            owl:onProperty lin:hasParent ],
+        [ a owl:Restriction ;
+            owl:maxQualifiedCardinality "1"^^xsd:nonNegativeInteger ;
+            owl:onClass lin:Person ;
+            owl:onProperty lin:marriedTo ],
+        [ a owl:Restriction ;
+            owl:onDataRange xsd:dateTime ;
+            owl:onProperty lin:birthDate ;
+            owl:qualifiedCardinality "1"^^xsd:nonNegativeInteger ],
+        [ a owl:Restriction ;
+            owl:allValuesFrom lin:Place ;
+            owl:onProperty lin:bornIn ] .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( lin:Person lin:Place lin:Occupation ) .
+
+[] a owl:AllDisjointClasses ;
+    owl:members ( lin:Country lin:Governorate lin:City ) .
+
+[] a owl:AllDifferent ;
+    owl:distinctMembers ( lin:Farmer lin:Homemaker lin:CivilEngineer lin:Physician lin:Teacher lin:Accountant lin:Lawyer lin:Pharmacist lin:SoftwareEngineer lin:Architect lin:Journalist lin:DataScientist lin:Student lin:Egypt lin:UnitedKingdom lin:GharbiaGovernorate lin:AlexandriaGovernorate lin:CairoGovernorate lin:GizaGovernorate lin:DakahliaGovernorate lin:Tanta lin:Alexandria lin:Cairo lin:Giza lin:Mansoura lin:London lin:Mahmoud_ElMasry lin:Fatma_Hassan lin:Ahmed_ElMasry lin:Aisha_Farouk lin:Mona_ElMasry lin:Khaled_Abdelrahman lin:Youssef_ElMasry lin:Nadia_Saleh lin:Omar_ElMasry lin:Laila_Mostafa lin:Sara_ElMasry lin:Hana_Abdelrahman lin:Mostafa_Ibrahim lin:Tarek_Abdelrahman lin:Karim_ElMasry lin:Adam_ElMasry lin:Mariam_ElMasry lin:Yasmin_ElMasry lin:Ziad_Ibrahim lin:Salma_Ibrahim ) .
+

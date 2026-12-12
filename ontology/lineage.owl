@@ -1,0 +1,1196 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="https://ali-ezz.github.io/lineage-ontology/lineage"
+         xmlns="https://ali-ezz.github.io/lineage-ontology/lineage#"
+         xmlns:term="http://purl.org/dc/terms/">
+
+<owl:Ontology rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage">
+  <term:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+  <owl:versionIRI rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage/1.0.0"/>
+  <term:created rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-12-12</term:created>
+  <term:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ali Ezz</term:creator>
+  <term:description xml:lang="en">An OWL 2 DL ontology of family relationships. It models people, their parents, children, spouses and siblings, where they were born and live, and what they do. Ancestry is transitive, marriage and siblinghood are symmetric, and defined classes such as Parent, Grandparent and ParentOfMany are recognised automatically by a DL reasoner (HermiT). The ABox describes four generations of the fictional Egyptian El-Masry family.</term:description>
+  <term:title xml:lang="en">Lineage: a family-tree (genealogy) ontology</term:title>
+  <rdfs:comment xml:lang="en">Built for DSC404 Knowledgebase Management Systems (Fall 2026). Generated from scripts/build_ontology.py; do not edit by hand.</rdfs:comment>
+  <rdfs:label xml:lang="en">Lineage ontology</rdfs:label>
+  <owl:versionInfo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1.0.0</owl:versionInfo>
+</owl:Ontology>
+
+<owl:ObjectProperty rdf:about="#bornIn">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Place"/>
+  <rdfs:comment xml:lang="en">Functional: the single place where a person was born.</rdfs:comment>
+  <rdfs:label xml:lang="en">born in</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasFather">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Male"/>
+  <rdfs:subPropertyOf rdf:resource="#hasParent"/>
+  <rdfs:comment xml:lang="en">Functional: a person has at most one father.</rdfs:comment>
+  <rdfs:label xml:lang="en">has father</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasMother">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Female"/>
+  <rdfs:subPropertyOf rdf:resource="#hasParent"/>
+  <rdfs:comment xml:lang="en">Functional: a person has at most one mother.</rdfs:comment>
+  <rdfs:label xml:lang="en">has mother</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasOccupation">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Occupation"/>
+  <rdfs:comment xml:lang="en">A person's profession or role.</rdfs:comment>
+  <rdfs:label xml:lang="en">has occupation</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#livesIn">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Place"/>
+  <rdfs:comment xml:lang="en">The place where a (living) person currently resides.</rdfs:comment>
+  <rdfs:label xml:lang="en">lives in</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#siblingOf">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:comment xml:lang="en">Symmetric and irreflexive: if x is a sibling of y then y is a sibling of x.</rdfs:comment>
+  <rdfs:label xml:lang="en">sibling of</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#marriedTo">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#IrreflexiveProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:comment xml:lang="en">Symmetric and irreflexive: if x is married to y then y is married to x.</rdfs:comment>
+  <rdfs:label xml:lang="en">married to</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#locatedIn">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:domain rdf:resource="#Place"/>
+  <rdfs:range rdf:resource="#Place"/>
+  <rdfs:comment xml:lang="en">Transitive part-of relation between places (city → governorate → country).</rdfs:comment>
+  <rdfs:label xml:lang="en">located in</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#ancestorOf">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:comment xml:lang="en">Transitive: x is an ancestor of y if x is y's parent, grandparent, and so on.</rdfs:comment>
+  <rdfs:label xml:lang="en">ancestor of</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#descendantOf">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <owl:inverseOf rdf:resource="#ancestorOf"/>
+  <rdfs:comment xml:lang="en">Transitive inverse of ancestorOf.</rdfs:comment>
+  <rdfs:label xml:lang="en">descendant of</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasChild">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:subPropertyOf rdf:resource="#ancestorOf"/>
+  <rdfs:comment xml:lang="en">Links a parent to each of their children.</rdfs:comment>
+  <rdfs:label xml:lang="en">has child</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasGrandchild">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:subPropertyOf rdf:resource="#ancestorOf"/>
+  <owl:inverseOf rdf:resource="#hasGrandparent"/>
+  <rdfs:comment xml:lang="en">Inverse of hasGrandparent.</rdfs:comment>
+  <rdfs:label xml:lang="en">has grandchild</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasGrandparent">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:subPropertyOf rdf:resource="#descendantOf"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="#hasParent"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="#hasParent"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment xml:lang="en">Inferred through the property chain hasParent o hasParent.</rdfs:comment>
+  <rdfs:label xml:lang="en">has grandparent</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#arabicName">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:comment xml:lang="en">Full name written in Arabic script.</rdfs:comment>
+  <rdfs:label xml:lang="en">Arabic name</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#birthDate">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  <rdfs:comment xml:lang="en">Date of birth.</rdfs:comment>
+  <rdfs:label xml:lang="en">birth date</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#deathDate">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  <rdfs:comment xml:lang="en">Date of death (only for deceased people).</rdfs:comment>
+  <rdfs:label xml:lang="en">death date</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#firstName">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:comment xml:lang="en">Given name in Latin script.</rdfs:comment>
+  <rdfs:label xml:lang="en">first name</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#generation">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:comment xml:lang="en">Generation number within the family tree (1 = eldest).</rdfs:comment>
+  <rdfs:label xml:lang="en">generation</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#heightCm">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:comment xml:lang="en">Body height in centimetres.</rdfs:comment>
+  <rdfs:label xml:lang="en">height (cm)</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#isLiving">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#boolean"/>
+  <rdfs:comment xml:lang="en">Whether the person is alive.</rdfs:comment>
+  <rdfs:label xml:lang="en">is living</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#lastName">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:comment xml:lang="en">Family name in Latin script.</rdfs:comment>
+  <rdfs:label xml:lang="en">last name</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#latitude">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Place"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:comment xml:lang="en">WGS84 latitude in decimal degrees.</rdfs:comment>
+  <rdfs:label xml:lang="en">latitude</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#longitude">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Place"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:comment xml:lang="en">WGS84 longitude in decimal degrees.</rdfs:comment>
+  <rdfs:label xml:lang="en">longitude</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#marriageDate">
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+  <rdfs:comment xml:lang="en">Date of the person's (current) marriage.</rdfs:comment>
+  <rdfs:label xml:lang="en">marriage date</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#population">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Place"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:comment xml:lang="en">Approximate population of a place.</rdfs:comment>
+  <rdfs:label xml:lang="en">population</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#sector">
+  <rdfs:domain rdf:resource="#Occupation"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:comment xml:lang="en">Economic sector an occupation belongs to.</rdfs:comment>
+  <rdfs:label xml:lang="en">sector</rdfs:label>
+</owl:DatatypeProperty>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/created"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/creator"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/description"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/license"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/title"/>
+
+<owl:Class rdf:about="#Occupation">
+  <rdfs:comment xml:lang="en">A profession or role a person has.</rdfs:comment>
+  <rdfs:label xml:lang="en">Occupation</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Male">
+  <rdfs:subClassOf rdf:resource="#Person"/>
+  <owl:disjointWith rdf:resource="#Female"/>
+  <rdfs:comment xml:lang="en">A male person.</rdfs:comment>
+  <rdfs:label xml:lang="en">Male</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Female">
+  <rdfs:subClassOf rdf:resource="#Person"/>
+  <rdfs:comment xml:lang="en">A female person.</rdfs:comment>
+  <rdfs:label xml:lang="en">Female</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#City">
+  <rdfs:subClassOf rdf:resource="#Place"/>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#locatedIn"/>
+      <owl:someValuesFrom rdf:resource="#Country"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:comment xml:lang="en">A city or town.</rdfs:comment>
+  <rdfs:label xml:lang="en">City</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Governorate">
+  <rdfs:subClassOf rdf:resource="#Place"/>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onProperty rdf:resource="#locatedIn"/>
+      <owl:someValuesFrom rdf:resource="#Country"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:allValuesFrom rdf:resource="#Country"/>
+      <owl:onProperty rdf:resource="#locatedIn"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:comment xml:lang="en">A first-level administrative division (e.g. an Egyptian governorate).</rdfs:comment>
+  <rdfs:label xml:lang="en">Governorate</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Place">
+  <rdfs:comment xml:lang="en">A geographic location where people are born or live.</rdfs:comment>
+  <rdfs:label xml:lang="en">Place</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Country">
+  <rdfs:subClassOf rdf:resource="#Place"/>
+  <rdfs:comment xml:lang="en">A sovereign country.</rdfs:comment>
+  <rdfs:label xml:lang="en">Country</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#DeceasedPerson">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#deathDate"/>
+          <owl:someValuesFrom rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person who has a recorded date of death.</rdfs:comment>
+  <rdfs:label xml:lang="en">Deceased person</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#EgyptianBorn">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#bornIn"/>
+          <owl:someValuesFrom>
+            <owl:Restriction>
+              <owl:hasValue rdf:resource="#Egypt"/>
+              <owl:onProperty rdf:resource="#locatedIn"/>
+            </owl:Restriction>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person born in a place that lies (transitively) in Egypt.</rdfs:comment>
+  <rdfs:label xml:lang="en">Egyptian-born person</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Father">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Male"/>
+        <rdf:Description rdf:about="#Parent"/>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a male parent.</rdfs:comment>
+  <rdfs:label xml:lang="en">Father</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Person">
+  <rdfs:subClassOf>
+    <owl:Class>
+      <owl:unionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Male"/>
+        <rdf:Description rdf:about="#Female"/>
+      </owl:unionOf>
+    </owl:Class>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onClass rdf:resource="#Person"/>
+      <owl:onProperty rdf:resource="#hasParent"/>
+      <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">2</owl:maxQualifiedCardinality>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onClass rdf:resource="#Person"/>
+      <owl:onProperty rdf:resource="#marriedTo"/>
+      <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:onDataRange rdf:resource="http://www.w3.org/2001/XMLSchema#dateTime"/>
+      <owl:onProperty rdf:resource="#birthDate"/>
+      <owl:qualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:qualifiedCardinality>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:allValuesFrom rdf:resource="#Place"/>
+      <owl:onProperty rdf:resource="#bornIn"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:comment xml:lang="en">A human being recorded in the family tree.</rdfs:comment>
+  <rdfs:label xml:lang="en">Person</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Grandchild">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasParent"/>
+          <owl:someValuesFrom>
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#hasParent"/>
+              <owl:someValuesFrom rdf:resource="#Person"/>
+            </owl:Restriction>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person who has a parent who in turn has a parent.</rdfs:comment>
+  <rdfs:label xml:lang="en">Grandchild</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Grandparent">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasChild"/>
+          <owl:someValuesFrom>
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#hasChild"/>
+              <owl:someValuesFrom rdf:resource="#Person"/>
+            </owl:Restriction>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person who has a child who in turn has a child.</rdfs:comment>
+  <rdfs:label xml:lang="en">Grandparent</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#GreatGrandparent">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasChild"/>
+          <owl:someValuesFrom>
+            <owl:Restriction>
+              <owl:onProperty rdf:resource="#hasChild"/>
+              <owl:someValuesFrom>
+                <owl:Restriction>
+                  <owl:onProperty rdf:resource="#hasChild"/>
+                  <owl:someValuesFrom rdf:resource="#Person"/>
+                </owl:Restriction>
+              </owl:someValuesFrom>
+            </owl:Restriction>
+          </owl:someValuesFrom>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person with a great-grandchild (three generations down).</rdfs:comment>
+  <rdfs:label xml:lang="en">Great-grandparent</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#MarriedPerson">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#marriedTo"/>
+          <owl:someValuesFrom rdf:resource="#Person"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person who is married to someone.</rdfs:comment>
+  <rdfs:label xml:lang="en">Married person</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Mother">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Female"/>
+        <rdf:Description rdf:about="#Parent"/>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a female parent.</rdfs:comment>
+  <rdfs:label xml:lang="en">Mother</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#Parent">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#hasChild"/>
+          <owl:someValuesFrom rdf:resource="#Person"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person who has at least one child.</rdfs:comment>
+  <rdfs:label xml:lang="en">Parent</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="#ParentOfMany">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Person"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Person"/>
+          <owl:onProperty rdf:resource="#hasChild"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">2</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person with at least two (distinct) children.</rdfs:comment>
+  <rdfs:label xml:lang="en">Parent of many</rdfs:label>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="#Accountant">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Accountant</rdfs:label>
+  <rdfs:label xml:lang="ar">محاسب</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Finance</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Adam_ElMasry">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Omar_ElMasry"/>
+  <hasMother rdf:resource="#Laila_Mostafa"/>
+  <hasOccupation rdf:resource="#Student"/>
+  <livesIn rdf:resource="#London"/>
+  <siblingOf rdf:resource="#Mariam_ElMasry"/>
+  <rdfs:label xml:lang="en">Adam El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">آدم المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">آدم المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2008-07-15T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Adam</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">170.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Cairo">
+  <rdf:type rdf:resource="#City"/>
+  <locatedIn rdf:resource="#CairoGovernorate"/>
+  <rdfs:label xml:lang="en">Cairo</rdfs:label>
+  <rdfs:label xml:lang="ar">القاهرة</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">30.0444</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.2357</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10000000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Omar_ElMasry">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Alexandria"/>
+  <hasFather rdf:resource="#Ahmed_ElMasry"/>
+  <hasMother rdf:resource="#Aisha_Farouk"/>
+  <hasOccupation rdf:resource="#SoftwareEngineer"/>
+  <livesIn rdf:resource="#London"/>
+  <marriedTo rdf:resource="#Laila_Mostafa"/>
+  <siblingOf rdf:resource="#Sara_ElMasry"/>
+  <rdfs:label xml:lang="en">Omar El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">عمر المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">عمر المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1978-04-18T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Omar</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">181.5</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2006-09-09T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Laila_Mostafa">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Mansoura"/>
+  <hasOccupation rdf:resource="#Teacher"/>
+  <livesIn rdf:resource="#London"/>
+  <rdfs:label xml:lang="en">Laila Mostafa</rdfs:label>
+  <rdfs:label xml:lang="ar">ليلى مصطفى</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ليلى مصطفى</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1981-01-27T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Laila</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">165.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mostafa</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2006-09-09T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Student">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Student</rdfs:label>
+  <rdfs:label xml:lang="ar">طالب</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Education</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#London">
+  <rdf:type rdf:resource="#City"/>
+  <locatedIn rdf:resource="#UnitedKingdom"/>
+  <rdfs:label xml:lang="en">London</rdfs:label>
+  <rdfs:label xml:lang="ar">لندن</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">51.5074</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-0.1278</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">8900000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Mariam_ElMasry">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Omar_ElMasry"/>
+  <hasMother rdf:resource="#Laila_Mostafa"/>
+  <hasOccupation rdf:resource="#Student"/>
+  <livesIn rdf:resource="#London"/>
+  <siblingOf rdf:resource="#Yasmin_ElMasry"/>
+  <rdfs:label xml:lang="en">Mariam El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">مريم المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">مريم المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2011-12-03T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mariam</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">152.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Ahmed_ElMasry">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Tanta"/>
+  <hasFather rdf:resource="#Mahmoud_ElMasry"/>
+  <hasMother rdf:resource="#Fatma_Hassan"/>
+  <hasOccupation rdf:resource="#CivilEngineer"/>
+  <livesIn rdf:resource="#Alexandria"/>
+  <marriedTo rdf:resource="#Aisha_Farouk"/>
+  <siblingOf rdf:resource="#Mona_ElMasry"/>
+  <rdfs:label xml:lang="en">Ahmed El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">أحمد المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">أحمد المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1952-01-10T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ahmed</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">176.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1976-10-15T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Tanta">
+  <rdf:type rdf:resource="#City"/>
+  <locatedIn rdf:resource="#GharbiaGovernorate"/>
+  <rdfs:label xml:lang="en">Tanta</rdfs:label>
+  <rdfs:label xml:lang="ar">طنطا</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">30.7865</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.0004</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">660000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Mahmoud_ElMasry">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Tanta"/>
+  <hasOccupation rdf:resource="#Farmer"/>
+  <marriedTo rdf:resource="#Fatma_Hassan"/>
+  <rdfs:label xml:lang="en">Mahmoud El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">محمود المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">محمود المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1928-03-14T00:00:00</birthDate>
+  <deathDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2001-11-02T00:00:00</deathDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mahmoud</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">172.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1950-06-01T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Fatma_Hassan">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Tanta"/>
+  <hasOccupation rdf:resource="#Homemaker"/>
+  <rdfs:label xml:lang="en">Fatma Hassan</rdfs:label>
+  <rdfs:label xml:lang="ar">فاطمة حسن</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">فاطمة حسن</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1932-07-21T00:00:00</birthDate>
+  <deathDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2010-05-09T00:00:00</deathDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fatma</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">1</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">158.5</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hassan</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1950-06-01T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#CivilEngineer">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Civil engineer</rdfs:label>
+  <rdfs:label xml:lang="ar">مهندس مدني</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Engineering</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Alexandria">
+  <rdf:type rdf:resource="#City"/>
+  <locatedIn rdf:resource="#AlexandriaGovernorate"/>
+  <rdfs:label xml:lang="en">Alexandria</rdfs:label>
+  <rdfs:label xml:lang="ar">الإسكندرية</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.2001</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">29.9187</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5200000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Aisha_Farouk">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Alexandria"/>
+  <hasOccupation rdf:resource="#Physician"/>
+  <livesIn rdf:resource="#Alexandria"/>
+  <rdfs:label xml:lang="en">Aisha Farouk</rdfs:label>
+  <rdfs:label xml:lang="ar">عائشة فاروق</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">عائشة فاروق</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1956-09-03T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Aisha</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">162.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Farouk</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1976-10-15T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Mona_ElMasry">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Tanta"/>
+  <hasFather rdf:resource="#Mahmoud_ElMasry"/>
+  <hasMother rdf:resource="#Fatma_Hassan"/>
+  <hasOccupation rdf:resource="#Teacher"/>
+  <livesIn rdf:resource="#Cairo"/>
+  <siblingOf rdf:resource="#Youssef_ElMasry"/>
+  <rdfs:label xml:lang="en">Mona El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">منى المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">منى المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1955-05-25T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mona</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">160.5</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1977-04-20T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Physician">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Physician</rdfs:label>
+  <rdfs:label xml:lang="ar">طبيب</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Healthcare</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#AlexandriaGovernorate">
+  <rdf:type rdf:resource="#Governorate"/>
+  <locatedIn rdf:resource="#Egypt"/>
+  <rdfs:label xml:lang="en">Alexandria Governorate</rdfs:label>
+  <rdfs:label xml:lang="ar">محافظة الإسكندرية</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.2001</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">29.9187</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5500000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Egypt">
+  <rdf:type rdf:resource="#Country"/>
+  <rdfs:label xml:lang="en">Egypt</rdfs:label>
+  <rdfs:label xml:lang="ar">مصر</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">26.8206</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">30.8025</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">107000000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Architect">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Architect</rdfs:label>
+  <rdfs:label xml:lang="ar">مهندس معماري</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Engineering</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#CairoGovernorate">
+  <rdf:type rdf:resource="#Governorate"/>
+  <locatedIn rdf:resource="#Egypt"/>
+  <rdfs:label xml:lang="en">Cairo Governorate</rdfs:label>
+  <rdfs:label xml:lang="ar">محافظة القاهرة</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">30.0444</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.2357</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">10300000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DakahliaGovernorate">
+  <rdf:type rdf:resource="#Governorate"/>
+  <locatedIn rdf:resource="#Egypt"/>
+  <rdfs:label xml:lang="en">Dakahlia Governorate</rdfs:label>
+  <rdfs:label xml:lang="ar">محافظة الدقهلية</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.0409</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.3785</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">7000000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#DataScientist">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Data scientist</rdfs:label>
+  <rdfs:label xml:lang="ar">عالم بيانات</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Technology</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Farmer">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Farmer</rdfs:label>
+  <rdfs:label xml:lang="ar">مزارع</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Agriculture</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Homemaker">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Homemaker</rdfs:label>
+  <rdfs:label xml:lang="ar">ربة منزل</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Household</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#GharbiaGovernorate">
+  <rdf:type rdf:resource="#Governorate"/>
+  <locatedIn rdf:resource="#Egypt"/>
+  <rdfs:label xml:lang="en">Gharbia Governorate</rdfs:label>
+  <rdfs:label xml:lang="ar">محافظة الغربية</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">30.8754</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.0335</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5500000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Giza">
+  <rdf:type rdf:resource="#City"/>
+  <locatedIn rdf:resource="#GizaGovernorate"/>
+  <rdfs:label xml:lang="en">Giza</rdfs:label>
+  <rdfs:label xml:lang="ar">الجيزة</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">30.0131</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.2089</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4400000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#GizaGovernorate">
+  <rdf:type rdf:resource="#Governorate"/>
+  <locatedIn rdf:resource="#Egypt"/>
+  <rdfs:label xml:lang="en">Giza Governorate</rdfs:label>
+  <rdfs:label xml:lang="ar">محافظة الجيزة</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">29.987</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.2118</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">9500000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Hana_Abdelrahman">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Khaled_Abdelrahman"/>
+  <hasMother rdf:resource="#Mona_ElMasry"/>
+  <hasOccupation rdf:resource="#Physician"/>
+  <livesIn rdf:resource="#Giza"/>
+  <siblingOf rdf:resource="#Tarek_Abdelrahman"/>
+  <rdfs:label xml:lang="en">Hana Abdelrahman</rdfs:label>
+  <rdfs:label xml:lang="ar">هنا عبد الرحمن</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">هنا عبد الرحمن</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1979-06-09T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hana</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">163.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Abdelrahman</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2008-02-14T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Khaled_Abdelrahman">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasOccupation rdf:resource="#Accountant"/>
+  <marriedTo rdf:resource="#Mona_ElMasry"/>
+  <rdfs:label xml:lang="en">Khaled Abdelrahman</rdfs:label>
+  <rdfs:label xml:lang="ar">خالد عبد الرحمن</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">خالد عبد الرحمن</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1950-12-12T00:00:00</birthDate>
+  <deathDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2019-03-03T00:00:00</deathDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Khaled</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">174.5</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">false</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Abdelrahman</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1977-04-20T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Tarek_Abdelrahman">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Khaled_Abdelrahman"/>
+  <hasMother rdf:resource="#Mona_ElMasry"/>
+  <hasOccupation rdf:resource="#Journalist"/>
+  <livesIn rdf:resource="#Cairo"/>
+  <rdfs:label xml:lang="en">Tarek Abdelrahman</rdfs:label>
+  <rdfs:label xml:lang="ar">طارق عبد الرحمن</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">طارق عبد الرحمن</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1985-03-22T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Tarek</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">177.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Abdelrahman</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Journalist">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Journalist</rdfs:label>
+  <rdfs:label xml:lang="ar">صحفي</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Media</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Karim_ElMasry">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Youssef_ElMasry"/>
+  <hasMother rdf:resource="#Nadia_Saleh"/>
+  <hasOccupation rdf:resource="#DataScientist"/>
+  <livesIn rdf:resource="#Cairo"/>
+  <rdfs:label xml:lang="en">Karim El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">كريم المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">كريم المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1990-10-01T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Karim</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">183.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Youssef_ElMasry">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Mahmoud_ElMasry"/>
+  <hasMother rdf:resource="#Fatma_Hassan"/>
+  <hasOccupation rdf:resource="#Lawyer"/>
+  <livesIn rdf:resource="#Cairo"/>
+  <marriedTo rdf:resource="#Nadia_Saleh"/>
+  <rdfs:label xml:lang="en">Youssef El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">يوسف المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">يوسف المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1960-08-30T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Youssef</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">180.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1988-07-07T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Nadia_Saleh">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Giza"/>
+  <hasOccupation rdf:resource="#Pharmacist"/>
+  <livesIn rdf:resource="#Cairo"/>
+  <rdfs:label xml:lang="en">Nadia Saleh</rdfs:label>
+  <rdfs:label xml:lang="ar">نادية صالح</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">نادية صالح</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1963-02-14T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nadia</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">164.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Saleh</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1988-07-07T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Mansoura">
+  <rdf:type rdf:resource="#City"/>
+  <locatedIn rdf:resource="#DakahliaGovernorate"/>
+  <rdfs:label xml:lang="en">Mansoura</rdfs:label>
+  <rdfs:label xml:lang="ar">المنصورة</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.0409</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">31.3785</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">550000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Teacher">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Teacher</rdfs:label>
+  <rdfs:label xml:lang="ar">معلم</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Education</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Lawyer">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Lawyer</rdfs:label>
+  <rdfs:label xml:lang="ar">محامٍ</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Law</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#UnitedKingdom">
+  <rdf:type rdf:resource="#Country"/>
+  <rdfs:label xml:lang="en">United Kingdom</rdfs:label>
+  <rdfs:label xml:lang="ar">المملكة المتحدة</rdfs:label>
+  <latitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">55.3781</latitude>
+  <longitude rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">-3.436</longitude>
+  <population rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">68000000</population>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Yasmin_ElMasry">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#London"/>
+  <hasFather rdf:resource="#Omar_ElMasry"/>
+  <hasMother rdf:resource="#Laila_Mostafa"/>
+  <hasOccupation rdf:resource="#Student"/>
+  <livesIn rdf:resource="#London"/>
+  <rdfs:label xml:lang="en">Yasmin El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">ياسمين المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">ياسمين المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2016-02-19T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Yasmin</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">128.5</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Mostafa_Ibrahim">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Giza"/>
+  <hasOccupation rdf:resource="#CivilEngineer"/>
+  <livesIn rdf:resource="#Giza"/>
+  <marriedTo rdf:resource="#Hana_Abdelrahman"/>
+  <rdfs:label xml:lang="en">Mostafa Ibrahim</rdfs:label>
+  <rdfs:label xml:lang="ar">مصطفى إبراهيم</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">مصطفى إبراهيم</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1976-08-08T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Mostafa</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">178.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ibrahim</lastName>
+  <marriageDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2008-02-14T00:00:00</marriageDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Pharmacist">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Pharmacist</rdfs:label>
+  <rdfs:label xml:lang="ar">صيدلي</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Healthcare</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#SoftwareEngineer">
+  <rdf:type rdf:resource="#Occupation"/>
+  <rdfs:label xml:lang="en">Software engineer</rdfs:label>
+  <rdfs:label xml:lang="ar">مهندس برمجيات</rdfs:label>
+  <sector rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Technology</sector>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Sara_ElMasry">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Alexandria"/>
+  <hasFather rdf:resource="#Ahmed_ElMasry"/>
+  <hasMother rdf:resource="#Aisha_Farouk"/>
+  <hasOccupation rdf:resource="#Architect"/>
+  <livesIn rdf:resource="#Alexandria"/>
+  <rdfs:label xml:lang="en">Sara El-Masry</rdfs:label>
+  <rdfs:label xml:lang="ar">سارة المصري</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">سارة المصري</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">1982-11-05T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Sara</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">3</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">167.5</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">El-Masry</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Salma_Ibrahim">
+  <rdf:type rdf:resource="#Female"/>
+  <bornIn rdf:resource="#Giza"/>
+  <hasFather rdf:resource="#Mostafa_Ibrahim"/>
+  <hasMother rdf:resource="#Hana_Abdelrahman"/>
+  <hasOccupation rdf:resource="#Student"/>
+  <livesIn rdf:resource="#Giza"/>
+  <rdfs:label xml:lang="en">Salma Ibrahim</rdfs:label>
+  <rdfs:label xml:lang="ar">سلمى إبراهيم</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">سلمى إبراهيم</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2013-09-14T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Salma</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">141.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ibrahim</lastName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#Ziad_Ibrahim">
+  <rdf:type rdf:resource="#Male"/>
+  <bornIn rdf:resource="#Cairo"/>
+  <hasFather rdf:resource="#Mostafa_Ibrahim"/>
+  <hasMother rdf:resource="#Hana_Abdelrahman"/>
+  <hasOccupation rdf:resource="#Student"/>
+  <livesIn rdf:resource="#Giza"/>
+  <siblingOf rdf:resource="#Salma_Ibrahim"/>
+  <rdfs:label xml:lang="en">Ziad Ibrahim</rdfs:label>
+  <rdfs:label xml:lang="ar">زياد إبراهيم</rdfs:label>
+  <arabicName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">زياد إبراهيم</arabicName>
+  <birthDate rdf:datatype="http://www.w3.org/2001/XMLSchema#dateTime">2010-05-05T00:00:00</birthDate>
+  <firstName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ziad</firstName>
+  <generation rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</generation>
+  <heightCm rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">158.0</heightCm>
+  <isLiving rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</isLiving>
+  <lastName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ibrahim</lastName>
+</owl:NamedIndividual>
+
+<owl:AsymmetricProperty rdf:about="#hasParent">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#ObjectProperty"/>
+  <rdfs:domain rdf:resource="#Person"/>
+  <rdfs:range rdf:resource="#Person"/>
+  <rdfs:subPropertyOf rdf:resource="#descendantOf"/>
+  <owl:inverseOf rdf:resource="#hasChild"/>
+  <rdfs:comment xml:lang="en">Links a person to each of their (biological) parents. Inverse of hasChild.</rdfs:comment>
+  <rdfs:label xml:lang="en">has parent</rdfs:label>
+</owl:AsymmetricProperty>
+
+<owl:AllDifferent>
+  <owl:distinctMembers rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Farmer"/>
+    <rdf:Description rdf:about="#Homemaker"/>
+    <rdf:Description rdf:about="#CivilEngineer"/>
+    <rdf:Description rdf:about="#Physician"/>
+    <rdf:Description rdf:about="#Teacher"/>
+    <rdf:Description rdf:about="#Accountant"/>
+    <rdf:Description rdf:about="#Lawyer"/>
+    <rdf:Description rdf:about="#Pharmacist"/>
+    <rdf:Description rdf:about="#SoftwareEngineer"/>
+    <rdf:Description rdf:about="#Architect"/>
+    <rdf:Description rdf:about="#Journalist"/>
+    <rdf:Description rdf:about="#DataScientist"/>
+    <rdf:Description rdf:about="#Student"/>
+    <rdf:Description rdf:about="#Egypt"/>
+    <rdf:Description rdf:about="#UnitedKingdom"/>
+    <rdf:Description rdf:about="#GharbiaGovernorate"/>
+    <rdf:Description rdf:about="#AlexandriaGovernorate"/>
+    <rdf:Description rdf:about="#CairoGovernorate"/>
+    <rdf:Description rdf:about="#GizaGovernorate"/>
+    <rdf:Description rdf:about="#DakahliaGovernorate"/>
+    <rdf:Description rdf:about="#Tanta"/>
+    <rdf:Description rdf:about="#Alexandria"/>
+    <rdf:Description rdf:about="#Cairo"/>
+    <rdf:Description rdf:about="#Giza"/>
+    <rdf:Description rdf:about="#Mansoura"/>
+    <rdf:Description rdf:about="#London"/>
+    <rdf:Description rdf:about="#Mahmoud_ElMasry"/>
+    <rdf:Description rdf:about="#Fatma_Hassan"/>
+    <rdf:Description rdf:about="#Ahmed_ElMasry"/>
+    <rdf:Description rdf:about="#Aisha_Farouk"/>
+    <rdf:Description rdf:about="#Mona_ElMasry"/>
+    <rdf:Description rdf:about="#Khaled_Abdelrahman"/>
+    <rdf:Description rdf:about="#Youssef_ElMasry"/>
+    <rdf:Description rdf:about="#Nadia_Saleh"/>
+    <rdf:Description rdf:about="#Omar_ElMasry"/>
+    <rdf:Description rdf:about="#Laila_Mostafa"/>
+    <rdf:Description rdf:about="#Sara_ElMasry"/>
+    <rdf:Description rdf:about="#Hana_Abdelrahman"/>
+    <rdf:Description rdf:about="#Mostafa_Ibrahim"/>
+    <rdf:Description rdf:about="#Tarek_Abdelrahman"/>
+    <rdf:Description rdf:about="#Karim_ElMasry"/>
+    <rdf:Description rdf:about="#Adam_ElMasry"/>
+    <rdf:Description rdf:about="#Mariam_ElMasry"/>
+    <rdf:Description rdf:about="#Yasmin_ElMasry"/>
+    <rdf:Description rdf:about="#Ziad_Ibrahim"/>
+    <rdf:Description rdf:about="#Salma_Ibrahim"/>
+  </owl:distinctMembers>
+</owl:AllDifferent>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Country"/>
+    <rdf:Description rdf:about="#Governorate"/>
+    <rdf:Description rdf:about="#City"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Person"/>
+    <rdf:Description rdf:about="#Place"/>
+    <rdf:Description rdf:about="#Occupation"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+
+</rdf:RDF>
