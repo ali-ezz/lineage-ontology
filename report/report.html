@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Lineage: a Family Tree ontology</title><link rel="stylesheet" href="report.css"></head>
+<body>
+<header>
+  <h1>Lineage: a Family Tree (Genealogy) Ontology</h1>
+  <p class="sub">DSC404 Knowledgebase Management Systems — Team 1 — Fall 2026 · Project 17 · {{byline}}</p>
+  {{team}}
+</header>
+
+<h2>1. Scenario</h2>
+<p>A family records four generations: who is whose parent, who is married to whom, where each person was born and what they
+do. Ancestry is transitive and marriage and siblinghood are symmetric, so a reasoner can derive relations that nobody
+typed in. The ontology (OWL 2 DL, built for Protégé 5.6 and HermiT 1.4) describes the fictional El-Masry family with
+<b>18 classes, 14 object properties, 13 data properties and 46 individuals</b> (998 triples).</p>
+
+<h2>2. Rubric map</h2>
+<table>
+<thead><tr><th style="width:22%">Rubric item</th><th>Evidence in the ontology</th><th style="width:23%">Where</th></tr></thead>
+<tbody>
+<tr><td>1. Classes (≥ 7)</td><td>18 classes (8 primitive, 10 defined), subclass hierarchy, 3 disjointness axioms</td><td>§3, p. 1; Fig. 1</td></tr>
+<tr><td>2. Object properties (≥ 5)</td><td>14, all with domain and range; 3 inverse pairs</td><td>§4, p. 2; Fig. 2</td></tr>
+<tr><td>3. Data properties (≥ 10)</td><td>13, all with domain and XSD range</td><td>§4, p. 2; Fig. 2</td></tr>
+<tr><td>4. Individuals (≥ 10)</td><td>46, all typed with assertions (314 property assertions)</td><td>§5, p. 3; Fig. 4</td></tr>
+<tr><td>5. Restrictions (≥ 3)</td><td>20 restrictions (some, only, value, min, max, exactly), 10 defined classes</td><td>§6, p. 3; Fig. 5</td></tr>
+<tr><td>6. Reasoner and DL Query</td><td>HermiT consistent; 9 DL queries with reasoner-derived answers</td><td>§8, p. 4; Figs. 7–9</td></tr>
+<tr><td>7. SPARQL (≥ 2)</td><td>8 queries, including FILTER and COUNT / GROUP BY</td><td>§9, p. 4–5; Figs. 10–12</td></tr>
+<tr><td>8. Property characteristics</td><td>Functional, Transitive, Symmetric, each shown with its inferred or enforced effect</td><td>§7, p. 3; Figs. 3, 6 (pp. 2, 4)</td></tr>
+<tr><td>9. Visualisation</td><td>OntoGraf: classes, property arcs, individuals</td><td>§10, p. 5; Figs. 13–14</td></tr>
+</tbody>
+</table>
+
+<h2>3. Class hierarchy</h2>
+<div class="row">
+<div style="flex:1.55">
+<p><code>Person</code>, <code>Place</code> and <code>Occupation</code> are the three top-level classes. A person is
+<code>Male</code> or <code>Female</code> (covering axiom <code>Person ⊑ Male ⊔ Female</code>); a place is a
+<code>Country</code>, <code>Governorate</code> or <code>City</code>.</p>
+<p><b>Disjointness:</b> <code>Male</code> ⟂ <code>Female</code>; <code>Person</code>, <code>Place</code>,
+<code>Occupation</code> are pairwise disjoint; <code>Country</code>, <code>Governorate</code>, <code>City</code> are
+pairwise disjoint. HermiT reports the ontology inconsistent if Adam is also typed <code>Female</code>.</p>
+<p><b>Defined classes</b> (§6) need no asserted members. HermiT places them in the hierarchy
+(<code>Father ⊑ Parent, Male</code>; <code>Mother ⊑ Female</code>; <code>Grandparent ⊑ Parent</code>;
+<code>GreatGrandparent ⊑ Grandparent</code>; <code>ParentOfMany ⊑ Parent</code>) and fills them: 12 parents, 6
+grandparents, 10 parents of many, 12 married, 3 deceased, 19 Egyptian-born.</p>
+</div>
+<figure style="flex:1; margin-top:0"><img src="figures/classes.png" style="width:47mm"><figcaption><b>Figure 1.</b> Class hierarchy in Protégé</figcaption></figure>
+</div>
+
+<h2>4. Properties</h2>
+<table>
+<thead><tr><th>Object property</th><th>Domain → Range</th><th>Characteristics</th><th>Inverse / super-property / chain</th></tr></thead>
+<tbody>
+<tr><td><code>hasParent</code></td><td>Person → Person</td><td>Asymmetric</td><td>inverse of hasChild; ⊑ descendantOf</td></tr>
+<tr><td><code>hasChild</code></td><td>Person → Person</td><td>—</td><td>inverse of hasParent; ⊑ ancestorOf</td></tr>
+<tr><td><code>hasFather</code></td><td>Person → Male</td><td>Functional</td><td>⊑ hasParent</td></tr>
+<tr><td><code>hasMother</code></td><td>Person → Female</td><td>Functional</td><td>⊑ hasParent</td></tr>
+<tr><td><code>ancestorOf</code></td><td>Person → Person</td><td>Transitive</td><td>inverse of descendantOf</td></tr>
+<tr><td><code>descendantOf</code></td><td>Person → Person</td><td>Transitive</td><td>inverse of ancestorOf</td></tr>
+<tr><td><code>hasGrandparent</code></td><td>Person → Person</td><td>—</td><td>chain hasParent ∘ hasParent; ⊑ descendantOf</td></tr>
+<tr><td><code>hasGrandchild</code></td><td>Person → Person</td><td>—</td><td>inverse of hasGrandparent; ⊑ ancestorOf</td></tr>
+<tr><td><code>marriedTo</code></td><td>Person → Person</td><td>Symmetric, Irreflexive</td><td>—</td></tr>
+<tr><td><code>siblingOf</code></td><td>Person → Person</td><td>Symmetric, Irreflexive</td><td>—</td></tr>
+<tr><td><code>bornIn</code></td><td>Person → Place</td><td>Functional</td><td>—</td></tr>
+<tr><td><code>livesIn</code></td><td>Person → Place</td><td>—</td><td>—</td></tr>
+<tr><td><code>hasOccupation</code></td><td>Person → Occupation</td><td>—</td><td>—</td></tr>
+<tr><td><code>locatedIn</code></td><td>Place → Place</td><td>Transitive</td><td>—</td></tr>
+</tbody>
+</table>
+<table>
+<thead><tr><th>Data property</th><th>Domain</th><th>Range</th><th>Functional</th></tr></thead>
+<tbody>
+<tr><td><code>firstName</code>, <code>lastName</code>, <code>arabicName</code></td><td>Person</td><td>xsd:string</td><td>no</td></tr>
+<tr><td><code>birthDate</code>, <code>deathDate</code></td><td>Person</td><td>xsd:dateTime</td><td>yes</td></tr>
+<tr><td><code>marriageDate</code></td><td>Person</td><td>xsd:dateTime</td><td>no</td></tr>
+<tr><td><code>generation</code></td><td>Person</td><td>xsd:integer</td><td>yes</td></tr>
+<tr><td><code>isLiving</code></td><td>Person</td><td>xsd:boolean</td><td>yes</td></tr>
+<tr><td><code>heightCm</code></td><td>Person</td><td>xsd:decimal</td><td>no</td></tr>
+<tr><td><code>population</code></td><td>Place</td><td>xsd:integer</td><td>yes</td></tr>
+<tr><td><code>latitude</code>, <code>longitude</code></td><td>Place</td><td>xsd:decimal</td><td>yes</td></tr>
+<tr><td><code>sector</code></td><td>Occupation</td><td>xsd:string</td><td>no</td></tr>
+</tbody>
+</table>
+<p>Dates use <code>xsd:dateTime</code> (midnight) because <code>xsd:date</code> is outside the OWL 2 datatype map and HermiT rejects it.</p>
+<div class="row" style="justify-content:center; gap:22pt">
+<figure><img src="figures/objtree.png" style="width:44mm"><figcaption><b>Figure 2a.</b> Object property tree</figcaption></figure>
+<figure><img src="figures/datatree.png" style="width:44mm"><figcaption><b>Figure 2b.</b> The 13 data properties</figcaption></figure>
+</div>
+<div class="row">
+<figure style="flex:1"><img src="figures/transitive.png"><figcaption><b>Figure 3a.</b> <code>ancestorOf</code>: Transitive</figcaption></figure>
+<figure style="flex:1"><img src="figures/symmetric.png"><figcaption><b>Figure 3b.</b> <code>marriedTo</code>: Symmetric</figcaption></figure>
+<figure style="flex:1"><img src="figures/functional.png"><figcaption><b>Figure 3c.</b> <code>hasFather</code>: Functional</figcaption></figure>
+</div>
+
+<h2>5. Individuals</h2>
+<div class="row">
+<div style="flex:1">
+<p><b>20 people in 4 generations:</b> Mahmoud and Fatma; Ahmed, Aisha, Mona, Khaled, Youssef, Nadia; Omar, Laila, Sara,
+Hana, Mostafa, Tarek, Karim; Adam, Mariam, Yasmin, Ziad, Salma. <b>13 places</b> (cities → governorates → Egypt, and
+London → United Kingdom) and <b>13 occupations</b>.</p>
+<p>For kinship only <code>hasFather</code>/<code>hasMother</code> are asserted, and <code>marriedTo</code>/<code>siblingOf</code>
+in one direction only; every other relation is inferred. Each person has English and Arabic labels.
+<code>owl:AllDifferent</code> covers all individuals, otherwise HermiT could not count two children as distinct.</p>
+</div>
+<figure style="flex:1; margin-top:0"><img src="figures/individual.png" style="width:72mm"><figcaption><b>Figure 4.</b> Assertions on <code>Mahmoud_ElMasry</code> before reasoning</figcaption></figure>
+</div>
+
+<h2>6. Restrictions and defined classes</h2>
+<table>
+<thead><tr><th style="width:21%">Defined class</th><th>Equivalent to</th></tr></thead>
+<tbody>
+<tr><td>Parent</td><td><code>Person and hasChild some Person</code></td></tr>
+<tr><td>Father / Mother</td><td><code>Male and Parent</code> / <code>Female and Parent</code></td></tr>
+<tr><td>ParentOfMany</td><td><code>Person and hasChild min 2 Person</code></td></tr>
+<tr><td>Grandparent</td><td><code>Person and hasChild some (hasChild some Person)</code></td></tr>
+<tr><td>GreatGrandparent</td><td><code>Person and hasChild some (hasChild some (hasChild some Person))</code></td></tr>
+<tr><td>Grandchild</td><td><code>Person and hasParent some (hasParent some Person)</code></td></tr>
+<tr><td>MarriedPerson</td><td><code>Person and marriedTo some Person</code></td></tr>
+<tr><td>DeceasedPerson</td><td><code>Person and deathDate some xsd:dateTime</code></td></tr>
+<tr><td>EgyptianBorn</td><td><code>Person and bornIn some (locatedIn value Egypt)</code></td></tr>
+</tbody>
+</table>
+<p><b>Necessary conditions:</b> Person ⊑ <code>hasParent max 2</code>, <code>marriedTo max 1</code>,
+<code>birthDate exactly 1</code>, <code>bornIn only Place</code>; City ⊑ <code>locatedIn some Country</code>; Governorate ⊑
+<code>locatedIn some Country</code> and <code>locatedIn only Country</code>. Cardinality restrictions use only simple
+properties, as OWL 2 DL requires.</p>
+<figure><img src="figures/defined.png" style="width:82mm"><figcaption><b>Figure 5.</b> <code>Grandparent</code>: its definition and the restrictions inherited from <code>Person</code></figcaption></figure>
+
+<h2>7. Property characteristics in use</h2>
+<table>
+<thead><tr><th style="width:21%">Characteristic</th><th>Asserted</th><th>HermiT result</th></tr></thead>
+<tbody>
+<tr><td>Transitive</td><td>parent links; city → governorate → country</td><td>Mahmoud <code>ancestorOf</code> Adam; Cairo <code>locatedIn</code> Egypt</td></tr>
+<tr><td>Symmetric</td><td>Mahmoud <code>marriedTo</code> Fatma</td><td>Fatma <code>marriedTo</code> Mahmoud (all 6 marriage and 7 sibling reverses)</td></tr>
+<tr><td>Functional</td><td>add a 2nd father for Adam, or a 2nd birthplace for Sara</td><td>ontology becomes <b>inconsistent</b></td></tr>
+<tr><td>Inverse + chain</td><td><code>hasFather</code> / <code>hasMother</code> only</td><td>26 <code>hasChild</code> links; Omar <code>hasGrandparent</code> Mahmoud</td></tr>
+</tbody>
+</table>
+<figure><img src="figures/inferred.png" style="width:105mm"><figcaption><b>Figure 6.</b> After reasoning, <code>Fatma_Hassan</code> gains types and relations (yellow), including the symmetric <code>marriedTo Mahmoud_ElMasry</code></figcaption></figure>
+
+<h2>8. Reasoner and DL Query</h2>
+<p>HermiT finds the ontology <b>consistent</b> (Figure 7; also checked through the OWL API and Owlready2). All nine DL
+queries in <code>queries/dl/</code> pass, and every one returns answers that exist only after reasoning; for example
+<code>Grandparent</code> (6), <code>hasGrandparent value Mahmoud_ElMasry</code> (5) and
+<code>locatedIn value Egypt</code> (10, of which 5 inferred).</p>
+<figure><img src="figures/reasoner.png" style="width:100mm"><figcaption><b>Figure 7.</b> Protégé log of the HermiT run: inferences computed, no inconsistency</figcaption></figure>
+<div class="row">
+<figure style="flex:1"><img src="figures/dl-ancestors.png" style="width:74mm"><figcaption><b>Figure 8.</b> <code>ancestorOf value Adam_ElMasry</code>: 6 ancestors, all inferred (transitivity)</figcaption></figure>
+<figure style="flex:1"><img src="figures/dl-parents.png" style="width:74mm"><figcaption><b>Figure 9.</b> <code>hasChild min 2 Person</code>: 10 people, over the inferred inverse</figcaption></figure>
+</div>
+
+<h2>9. SPARQL</h2>
+<p>Eight queries in <code>queries/sparql/</code> pass. Queries 01–07 give the same rows on the asserted and inferred graphs;
+query 08 (<code>hasGrandparent</code>) returns 0 rows on the raw file and 5 on the inferred graph. Protégé results below
+show the value part of each literal; each figure shows the query body (left) and its results (right); prefixes are omitted.</p>
+<figure><img src="figures/sparql-grand.png" style="width:162mm"><figcaption><b>Figure 10.</b> Grandchildren of Mahmoud El-Masry (property path, ORDER BY): 5 rows</figcaption></figure>
+<figure><img src="figures/sparql-born.png" style="width:134mm"><figcaption><b>Figure 11.</b> Everyone born before 1980 (<b>FILTER</b> on a typed date): 11 rows</figcaption></figure>
+
+<figure><img src="figures/sparql-count.png" style="width:118mm"><figcaption><b>Figure 12.</b> Children per parent (<b>COUNT, GROUP BY</b>, ORDER BY DESC): 12 rows</figcaption></figure>
+<p><i>Note:</i> the stock Protégé 5.6.9 macOS SPARQL tab opens blank (a bundled-library bug), so Figures 10–12 come from a
+local copy with a one-line plug-in manifest fix; the ontology and queries are unchanged.</p>
+
+<h2>10. Visualisation</h2>
+<div class="row">
+<figure style="flex:1"><img src="figures/ontograf.png" style="width:86mm"><figcaption><b>Figure 13.</b> OntoGraf: classes, subclass and property arcs, and sample individuals</figcaption></figure>
+<figure style="flex:1"><img src="figures/family.png" style="width:86mm"><figcaption><b>Figure 14.</b> OntoGraf: four generations of one family line (parent, marriage and sibling arcs)</figcaption></figure>
+</div>
+
+<h2>11. Conclusion</h2>
+<p>With only father, mother, marriage and sibling facts typed in, the reasoner derives parents, children, ancestors,
+grandparents and family roles, and rejects contradictory data such as a second father. The ontology answers the scenario's
+questions (ancestors, people with two or more children, grandchildren, people born before 1980) and the automated
+validation passes 65/65 checks against the rubric.</p>
+
+</body>
+</html>

@@ -28,3 +28,12 @@ validate: $(STAMP)
 
 clean:
 	rm -rf $(VENV) scripts/__pycache__
+
+.PHONY: report
+report: report/.venv/.installed
+	report/.venv/bin/python report/build.py
+
+report/.venv/.installed: report/requirements.txt
+	$(PYTHON) -m venv report/.venv
+	report/.venv/bin/python -m pip install --quiet -r report/requirements.txt
+	@touch $@
