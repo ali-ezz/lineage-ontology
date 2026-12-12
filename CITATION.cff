@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this ontology, please cite it as below."
+title: "Lineage: an OWL 2 knowledge base for family trees"
+type: software
+authors:
+  - given-names: Ali
+    family-names: Ezz
+version: 1.0.0
+date-released: 2026-12-12
+license:
+  - MIT
+  - CC-BY-4.0
+repository-code: "https://github.com/ali-ezz/lineage-ontology"
+keywords:
+  - ontology
+  - OWL 2
+  - genealogy
+  - knowledge base
+  - HermiT
+  - Protégé
+  - SPARQL

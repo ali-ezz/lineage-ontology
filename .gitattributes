@@ -1,0 +1,9 @@
+# LF everywhere: the build is compared byte for byte.
+* text=auto eol=lf
+*.png binary
+
+# Generated files: collapsed in diffs and left out of language statistics.
+ontology/lineage.owl linguist-generated
+results/** linguist-generated
+
+docs/** linguist-documentation
