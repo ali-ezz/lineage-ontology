@@ -3,13 +3,14 @@
 <img src="docs/assets/banner.svg" alt="Lineage: an OWL 2 knowledge base for family trees" width="100%">
 
 [![Validate](https://github.com/ali-ezz/lineage-ontology/actions/workflows/validate.yml/badge.svg)](https://github.com/ali-ezz/lineage-ontology/actions/workflows/validate.yml)
+[![Documentation](https://img.shields.io/badge/docs-ali--ezz.github.io-1f6feb)](https://ali-ezz.github.io/lineage-ontology/lineage/)
 ![OWL 2 DL](https://img.shields.io/badge/OWL_2-DL-1f6feb)
 ![Reasoner: HermiT](https://img.shields.io/badge/reasoner-HermiT-0d9488)
 ![Protégé 5.6](https://img.shields.io/badge/Prot%C3%A9g%C3%A9-5.6-7c3aed)
-![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-3776ab)
+![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 [![License: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT_%2B_CC_BY_4.0-64748b)](#license)
 
-[Quick start](#quick-start) · [Model](#model) · [Queries](#queries) · [Screenshots](#screenshots) · [Design note](docs/DESIGN.md)
+[Documentation](https://ali-ezz.github.io/lineage-ontology/lineage/) · [Quick start](#quick-start) · [Model](#model) · [Queries](#queries) · [Screenshots](#screenshots) · [Design note](docs/DESIGN.md)
 
 </div>
 
@@ -196,6 +197,10 @@ All queries are in [`queries/`](queries), with generated results in [`results/`]
 
 ## Quick start
 
+### Browse online
+
+The ontology IRI resolves to generated documentation: [ali-ezz.github.io/lineage-ontology/lineage](https://ali-ezz.github.io/lineage-ontology/lineage/), with an anchor for every class, property and individual (for example [`lin:Grandparent`](https://ali-ezz.github.io/lineage-ontology/lineage/#Grandparent)). The files are at stable URLs: [`lineage.owl`](https://ali-ezz.github.io/lineage-ontology/lineage.owl) and [`lineage.ttl`](https://ali-ezz.github.io/lineage-ontology/lineage.ttl). In Protégé, **File → Open from URL** accepts the `.owl` address. GitHub Pages serves static files only, so there is no content negotiation: the IRI always returns HTML.
+
 ### Explore in Protégé
 
 ```bash
@@ -211,13 +216,13 @@ git clone https://github.com/ali-ezz/lineage-ontology.git
 
 ### Validate from the command line
 
-You need Python 3.11+, Java 17+ on your `PATH`, and `make`.
+You need Python 3.10+, Java 17+ on your `PATH`, and `make`.
 
 ```bash
 make validate
 ```
 
-The first run creates `.venv` and installs the pinned requirements. HermiT ships inside Owlready2, so there is nothing else to install. `make build` regenerates the ontology files, and `make help` lists the targets.
+The first run creates `.venv` and installs the pinned requirements. HermiT ships inside Owlready2, so there is nothing else to install. `make build` regenerates the ontology files, `make docs` builds the documentation site into `site/`, and `make help` lists the targets.
 
 ## Screenshots
 
@@ -270,7 +275,8 @@ lineage-ontology/
 │   └── lineage.ttl          Turtle, for reading and diffs
 ├── scripts/
 │   ├── build_ontology.py    source of truth
-│   └── validate.py          HermiT, DL, SPARQL and structural checks
+│   ├── validate.py          HermiT, DL, SPARQL and structural checks
+│   └── build_docs.py        HTML documentation site (GitHub Pages)
 ├── queries/
 │   ├── dl/                  9 DL queries (Manchester syntax)
 │   └── sparql/              8 SPARQL queries
@@ -279,7 +285,8 @@ lineage-ontology/
 │   ├── DESIGN.md            model description
 │   ├── screenshots/         Protégé captures
 │   └── assets/              banner and social preview
-├── .github/workflows/       CI: rebuild and validate
+├── report/                  project report (PDF and HTML source)
+├── .github/workflows/       CI: validate, and publish the docs site
 └── Makefile
 ```
 

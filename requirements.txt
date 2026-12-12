@@ -1,4 +1,5 @@
-# Python 3.10+ and a Java runtime (8 or newer) on PATH are required.
+# Python 3.10+ and a Java runtime (17 or newer) on PATH are required.
+# CI runs Python 3.12 with Temurin 17; also tested with Python 3.10 and 3.14.
 # Owlready2 bundles the HermiT reasoner (and the OWL API it is built on).
 owlready2==0.51
 rdflib==7.6.0
