@@ -1,3 +1,6 @@
+# Generated documentation site (built by `make docs` and in CI)
+site/
+
 # Python
 .venv/
 __pycache__/

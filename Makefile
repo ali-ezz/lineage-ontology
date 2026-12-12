@@ -3,13 +3,14 @@ VENV   := .venv
 BIN    := $(VENV)/bin
 STAMP  := $(VENV)/.installed
 
-.PHONY: all help venv build validate clean
+.PHONY: all help venv build validate docs clean
 
 all: validate
 
 help:
 	@echo "make build     regenerate ontology/lineage.owl + lineage.ttl from scripts/build_ontology.py"
 	@echo "make validate  run HermiT, DL queries, SPARQL and the rubric checks (writes results/)"
+	@echo "make docs      build the HTML documentation site into site/ (deployed to GitHub Pages by CI)"
 	@echo "make clean     remove the virtual environment and caches"
 
 $(STAMP): requirements.txt
@@ -26,8 +27,11 @@ build: $(STAMP)
 validate: $(STAMP)
 	$(BIN)/python scripts/validate.py
 
+docs: $(STAMP)
+	$(BIN)/python scripts/build_docs.py
+
 clean:
-	rm -rf $(VENV) scripts/__pycache__
+	rm -rf $(VENV) site scripts/__pycache__
 
 .PHONY: report
 report: report/.venv/.installed
