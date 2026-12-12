@@ -1,0 +1,20 @@
+# DL Query: Every place located in Egypt
+# Protégé 5.6 → Reasoner: HermiT → Start reasoner → DL Query tab;
+# paste the query, tick "Instances", press Execute.
+# Demonstrates: transitivity of locatedIn: cities are only asserted to be in a governorate.
+# (If entities are rendered by label, write e.g. 'Adam El-Masry' in quotes.)
+
+Query:
+locatedIn value Egypt
+
+Expected instances (10):
+AlexandriaGovernorate
+Alexandria
+Cairo
+CairoGovernorate
+DakahliaGovernorate
+GharbiaGovernorate
+Giza
+GizaGovernorate
+Mansoura
+Tanta

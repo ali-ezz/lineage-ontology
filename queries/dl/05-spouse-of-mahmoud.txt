@@ -1,0 +1,11 @@
+# DL Query: Who is married to Mahmoud El-Masry?
+# Protégé 5.6 → Reasoner: HermiT → Start reasoner → DL Query tab;
+# paste the query, tick "Instances", press Execute.
+# Demonstrates: symmetry of marriedTo. Only 'Mahmoud marriedTo Fatma' is asserted; the answer comes from the reverse direction.
+# (If entities are rendered by label, write e.g. 'Adam El-Masry' in quotes.)
+
+Query:
+marriedTo value Mahmoud_ElMasry
+
+Expected instances (1):
+Fatma_Hassan

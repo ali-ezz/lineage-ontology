@@ -1,0 +1,17 @@
+# All married couples with their wedding date, each couple listed once.
+# marriedTo is symmetric but only one direction is asserted, so the query
+# matches both directions and keeps the husband (Male) on the left.
+# expected-rows-asserted: 6
+# expected-rows-inferred: 6
+PREFIX lin:  <https://ali-ezz.github.io/lineage-ontology/lineage#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT DISTINCT ?husbandName ?wifeName ?marriageDate
+WHERE {
+  { ?husband lin:marriedTo ?wife } UNION { ?wife lin:marriedTo ?husband }
+  ?husband a lin:Male ; rdfs:label ?husbandName ; lin:marriageDate ?marriageDate .
+  ?wife    a lin:Female ; rdfs:label ?wifeName .
+  FILTER (lang(?husbandName) = "en" && lang(?wifeName) = "en")
+}
+ORDER BY ?marriageDate

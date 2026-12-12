@@ -1,0 +1,16 @@
+# All ancestors of Adam El-Masry using the SPARQL transitive path (…)+ .
+# This is the query-time equivalent of the reasoner's transitive ancestorOf.
+# expected-rows-asserted: 6
+# expected-rows-inferred: 6
+PREFIX lin:  <https://ali-ezz.github.io/lineage-ontology/lineage#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?ancestor ?name ?generation
+WHERE {
+  lin:Adam_ElMasry (lin:hasFather|lin:hasMother)+ ?ancestor .
+  ?ancestor rdfs:label ?name ;
+            lin:generation ?generation .
+  FILTER (lang(?name) = "en")
+}
+ORDER BY ?generation ?name

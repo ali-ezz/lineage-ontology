@@ -1,0 +1,15 @@
+# Deceased family members and their age at death (computed with YEAR()).
+# expected-rows-asserted: 3
+# expected-rows-inferred: 3
+PREFIX lin:  <https://ali-ezz.github.io/lineage-ontology/lineage#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?name ?birthDate ?deathDate ((YEAR(?deathDate) - YEAR(?birthDate)) AS ?ageAtDeath)
+WHERE {
+  ?person lin:deathDate ?deathDate ;
+          lin:birthDate ?birthDate ;
+          rdfs:label ?name .
+  FILTER (lang(?name) = "en")
+}
+ORDER BY ?birthDate

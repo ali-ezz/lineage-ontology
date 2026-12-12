@@ -1,0 +1,18 @@
+# Grandchildren of a specific person (scenario requirement).
+# Who are the grandchildren of Mahmoud El-Masry?
+# Follows two parent links (hasFather | hasMother) upwards with a SPARQL
+# property path, so it works on the asserted data in Protégé's SPARQL tab too.
+# expected-rows-asserted: 5
+# expected-rows-inferred: 5
+PREFIX lin:  <https://ali-ezz.github.io/lineage-ontology/lineage#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?grandchild ?name ?birthDate
+WHERE {
+  ?grandchild (lin:hasFather|lin:hasMother)/(lin:hasFather|lin:hasMother) lin:Mahmoud_ElMasry ;
+              rdfs:label ?name ;
+              lin:birthDate ?birthDate .
+  FILTER (lang(?name) = "en")
+}
+ORDER BY ?birthDate

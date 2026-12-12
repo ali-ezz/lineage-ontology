@@ -1,0 +1,11 @@
+# DL Query: Who is a sibling of Omar El-Masry?
+# Protégé 5.6 → Reasoner: HermiT → Start reasoner → DL Query tab;
+# paste the query, tick "Instances", press Execute.
+# Demonstrates: symmetry of siblingOf. Only 'Omar siblingOf Sara' is asserted.
+# (If entities are rendered by label, write e.g. 'Adam El-Masry' in quotes.)
+
+Query:
+siblingOf value Omar_ElMasry
+
+Expected instances (1):
+Sara_ElMasry

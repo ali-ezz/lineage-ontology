@@ -1,0 +1,17 @@
+# Everyone born before 1980 (scenario requirement) – FILTER on a typed date.
+# birthDate is xsd:dateTime (HermiT does not support xsd:date), so the
+# comparison is against an xsd:dateTime literal.
+# expected-rows-asserted: 11
+# expected-rows-inferred: 11
+PREFIX lin:  <https://ali-ezz.github.io/lineage-ontology/lineage#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?person ?name ?birthDate
+WHERE {
+  ?person lin:birthDate ?birthDate ;
+          rdfs:label ?name .
+  FILTER (lang(?name) = "en")
+  FILTER (?birthDate < "1980-01-01T00:00:00"^^xsd:dateTime)
+}
+ORDER BY ?birthDate

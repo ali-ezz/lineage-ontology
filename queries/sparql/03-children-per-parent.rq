@@ -1,0 +1,16 @@
+# Number of children per parent – aggregate (COUNT + GROUP BY + ORDER BY).
+# Children are found from their hasFather / hasMother links.
+# expected-rows-asserted: 12
+# expected-rows-inferred: 12
+PREFIX lin:  <https://ali-ezz.github.io/lineage-ontology/lineage#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX xsd:  <http://www.w3.org/2001/XMLSchema#>
+
+SELECT ?parent ?name (COUNT(DISTINCT ?child) AS ?children)
+WHERE {
+  ?child (lin:hasFather|lin:hasMother) ?parent .
+  ?parent rdfs:label ?name .
+  FILTER (lang(?name) = "en")
+}
+GROUP BY ?parent ?name
+ORDER BY DESC(?children) ?name
