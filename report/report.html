@@ -170,7 +170,13 @@ local copy with a one-line plug-in manifest fix; the ontology and queries are un
 <p>With only father, mother, marriage and sibling facts typed in, the reasoner derives parents, children, ancestors,
 grandparents and family roles, and rejects contradictory data such as a second father. The ontology answers the scenario's
 questions (ancestors, people with two or more children, grandchildren, people born before 1980) and the automated
-validation passes 65/65 checks against the rubric.</p>
+validation passes all 65 rubric checks (102 with the extension in §12).</p>
+
+<h2>12. Bonus: kinship extension and Lineage Explorer</h2>
+<p><code>lineage-kinship.owl</code> imports the graded ontology unchanged. Property chains add cousins, aunts, uncles and
+in-laws; seven DL-safe SWRL rules (S1–S7, in Protégé's SWRLTab) add what OWL cannot say, such as two <i>different</i>
+people sharing a parent. HermiT then answers <code>hasFirstCousin value Omar_ElMasry</code> with Hana, Karim and Tarek.
+<b>Lineage Explorer</b>, a local web app running HermiT, shows asserted versus inferred facts and why each was inferred.</p>
 
 </body>
 </html>
