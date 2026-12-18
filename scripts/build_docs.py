@@ -534,6 +534,8 @@ reasoner works out ancestors, grandparents, spouses and siblings.</p>
 <tr><td>Version {esc(VERSION)}</td><td><a href="lineage/{esc(VERSION)}/"><code>{esc(VERSION_IRI)}</code></a></td></tr>
 <tr><td>RDF/XML (open in Protégé)</td><td><a href="lineage.owl"><code>{SITE_BASE}/lineage.owl</code></a></td></tr>
 <tr><td>Turtle</td><td><a href="lineage.ttl"><code>{SITE_BASE}/lineage.ttl</code></a></td></tr>
+<tr><td>Kinship extension (imports the base)</td><td><a href="lineage-kinship.owl"><code>{SITE_BASE}/lineage-kinship.owl</code></a></td></tr>
+<tr><td>Kinship extension, Turtle</td><td><a href="lineage-kinship.ttl"><code>{SITE_BASE}/lineage-kinship.ttl</code></a></td></tr>
 </tbody></table>
 <div class="note">These are static files on GitHub Pages, so there is no content negotiation: the IRIs return HTML
 and the RDF lives at the <code>.owl</code> and <code>.ttl</code> URLs. In Protégé use
@@ -543,6 +545,23 @@ and the RDF lives at the <code>.owl</code> and <code>.ttl</code> URLs. In Proté
 {footer(root)}
 """
     return page("Lineage ontology", "OWL 2 DL family-tree ontology with HermiT reasoning: documentation and downloads.", body, root=root)
+
+
+def kinship_page() -> str:
+    root = "../"
+    body = f"""
+<h1 style="margin-top:48px">Lineage kinship extension</h1>
+<p class="lead">Aunts and uncles, nephews and nieces, cousins and in-laws, inferred with property chains and
+SWRL rules on top of the <a href="{root}lineage/">Lineage ontology</a>.</p>
+<div class="btns"><a class="btn primary" href="{root}lineage-kinship.owl" download>Download OWL</a>
+<a class="btn" href="{root}lineage-kinship.ttl" download>Download Turtle</a>
+<a class="btn" href="{REPO}#kinship-extension">Description</a></div>
+<div class="note">To open it in Protégé, keep <code>lineage-kinship.owl</code>,
+<a href="{root}lineage.owl" download><code>lineage.owl</code></a> and
+<a href="{root}catalog-v001.xml" download><code>catalog-v001.xml</code></a> in one folder.</div>
+{footer(root)}
+"""
+    return page("Lineage kinship extension", "Kinship extension of the Lineage ontology.", body, root=root)
 
 
 def not_found_page() -> str:
@@ -564,6 +583,8 @@ def main(out: Path) -> None:
     for name in ("lineage.owl", "lineage.ttl"):
         shutil.copy2(ONTOLOGY_DIR / name, out / name)
         shutil.copy2(ONTOLOGY_DIR / name, out / "lineage" / VERSION / name)
+    for name in ("lineage-kinship.owl", "lineage-kinship.ttl", "catalog-v001.xml"):
+        shutil.copy2(ONTOLOGY_DIR / name, out / name)
     shutil.copy2(ROOT / "report" / "lineage-report.pdf", out / "lineage-report.pdf")
     shutil.copy2(ROOT / "docs" / "assets" / "banner.svg", out / "assets" / "banner.svg")
     shutil.copy2(ROOT / "docs" / "assets" / "social-preview.png", out / "assets" / "social-preview.png")
@@ -571,6 +592,8 @@ def main(out: Path) -> None:
 
     (out / ".nojekyll").write_text("")
     (out / "index.html").write_text(landing_page(), encoding="utf-8")
+    (out / "lineage-kinship").mkdir()
+    (out / "lineage-kinship" / "index.html").write_text(kinship_page(), encoding="utf-8")
     (out / "404.html").write_text(not_found_page(), encoding="utf-8")
     (out / "lineage" / "index.html").write_text(docs_page("../", versioned=False), encoding="utf-8")
     (out / "lineage" / VERSION / "index.html").write_text(docs_page("../../", versioned=True), encoding="utf-8")

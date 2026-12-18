@@ -28,7 +28,7 @@ jobs:
           java-version: "17"
 
       - name: Rebuild the ontology (installs requirements)
-        run: make build
+        run: make build kinship
 
       - name: Committed ontology files match the builder
         run: |
@@ -37,6 +37,9 @@ jobs:
 
       - name: HermiT, DL queries, SPARQL and rubric checks
         run: make validate
+
+      - name: Lineage Explorer API tests
+        run: make test-app
 
       - uses: actions/upload-artifact@v6
         if: always()
