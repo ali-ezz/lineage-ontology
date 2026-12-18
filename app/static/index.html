@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lineage Explorer</title>
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="6" r="4"/><circle cx="7" cy="25" r="4"/><circle cx="25" cy="25" r="4"/><path d="M16 10v6M16 16H7v5M16 16h9v5"/></svg>
+      <div>
+        <h1>Lineage Explorer</h1>
+        <p>Family Tree ontology · OWL 2 DL · reasoned by HermiT</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <span id="status" class="status">Loading…</span>
+      <div class="seg" role="group" aria-label="Label language">
+        <button id="lang-en" class="on" data-lang="en">EN</button>
+        <button id="lang-ar" data-lang="ar">ع</button>
+      </div>
+      <button id="reset" class="btn ghost" title="Drop every in-memory edit and re-reason the original ontology">↺ Reset</button>
+    </div>
+  </header>
+
+  <section id="stats" class="stats" aria-label="Statistics"></section>
+
+  <nav class="tabs" role="tablist">
+    <button class="tab on" data-tab="tree">Family tree</button>
+    <button class="tab" data-tab="rel">Relationship finder</button>
+    <button class="tab" data-tab="queries">Queries</button>
+    <button class="tab" data-tab="edit">Edit &amp; break it</button>
+    <button class="tab" data-tab="map">Map &amp; timeline</button>
+  </nav>
+
+  <main>
+    <!-- family tree -->
+    <section id="tab-tree" class="panel on">
+      <div class="tree-toolbar">
+        <div class="legend">
+          <span><i class="sw male"></i>Male</span>
+          <span><i class="sw female"></i>Female</span>
+          <span><i class="sw dead"></i>Deceased</span>
+          <span><i class="sw ring">⚭</i>Marriage</span>
+          <span><i class="sw new"></i>Added this session</span>
+        </div>
+        <div class="zoom">
+          <span id="tree-hint" class="hint">Click a person for their card · drag to pan · scroll to zoom</span>
+          <button class="btn small ghost" id="clear-path" hidden>Clear highlight</button>
+          <button class="btn small ghost" id="zoom-out" title="Zoom out">−</button>
+          <button class="btn small ghost" id="zoom-fit" title="Fit">Fit</button>
+          <button class="btn small ghost" id="zoom-in" title="Zoom in">+</button>
+        </div>
+      </div>
+      <div class="tree-wrap"><svg id="tree" role="img" aria-label="Family tree"></svg></div>
+    </section>
+
+    <!-- relationship finder -->
+    <section id="tab-rel" class="panel">
+      <div class="card pad">
+        <h2>How are two people related?</h2>
+        <p class="muted">Pick two people. The sentence is computed from the asserted parent and marriage links; the properties HermiT inferred between them are listed underneath.</p>
+        <div class="rel-form">
+          <select id="rel-a" aria-label="First person"></select>
+          <button class="btn ghost" id="rel-swap" title="Swap">⇄</button>
+          <select id="rel-b" aria-label="Second person"></select>
+          <button class="btn" id="rel-go">Find relationship</button>
+        </div>
+        <div class="examples" id="rel-examples"></div>
+      </div>
+      <div id="rel-out"></div>
+    </section>
+
+    <!-- queries -->
+    <section id="tab-queries" class="panel">
+      <div class="q-layout">
+        <aside class="card pad q-side">
+          <h3>TA demo</h3>
+          <div id="q-demo" class="q-buttons"></div>
+          <h3>All saved queries</h3>
+          <div id="q-all" class="q-list"></div>
+        </aside>
+        <div class="q-main">
+          <div id="q-out" class="card pad"><p class="muted">Choose a query on the left. DL queries are answered by HermiT; SPARQL runs over the reasoned graph.</p></div>
+          <div class="q-free">
+            <div class="card pad">
+              <h3>DL class expression <span class="tag dl">HermiT</span></h3>
+              <textarea id="dl-text" rows="2" spellcheck="false">Person and hasChild some (hasChild some Uncle)</textarea>
+              <div class="row">
+                <div class="chips" id="dl-examples"></div>
+                <button class="btn" id="dl-go">Run DL query</button>
+              </div>
+            </div>
+            <div class="card pad">
+              <h3>SPARQL <span class="tag reasoned">reasoned graph</span></h3>
+              <textarea id="sparql-text" rows="7" spellcheck="false">SELECT ?person ?cousin WHERE {
+  ?person lin:hasFirstCousin ?cousin .
+}
+ORDER BY ?person</textarea>
+              <div class="row">
+                <span class="muted small">Prefixes lin:, rdf:, rdfs:, owl:, xsd: are added for you. Runs over asserted + inferred triples.</span>
+                <button class="btn" id="sparql-go">Run SPARQL</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- edit & break -->
+    <section id="tab-edit" class="panel">
+      <div class="edit-layout">
+        <div class="card pad">
+          <h2>Add a person</h2>
+          <p class="muted">The new person is added in memory only, HermiT re-reasons, and you see what it inferred and how it classified them.</p>
+          <form id="add-form" autocomplete="off">
+            <div class="grid2">
+              <label>First name<input name="first" required placeholder="Samir"></label>
+              <label>Last name<input name="last" placeholder="El-Masry"></label>
+              <label>Arabic name (optional)<input name="arabic" dir="rtl" placeholder="سمير المصري"></label>
+              <label>Gender
+                <span class="radio"><label><input type="radio" name="gender" value="M" checked> Male</label><label><input type="radio" name="gender" value="F"> Female</label></span>
+              </label>
+              <label>Birth date<input name="born" type="date" required value="1965-04-02"></label>
+              <label>Death date (optional)<input name="died" type="date"></label>
+              <label>Birthplace<select name="bornIn" id="f-place"></select></label>
+              <span></span>
+              <label>Father<select name="father" id="f-father"></select></label>
+              <label>Mother<select name="mother" id="f-mother"></select></label>
+            </div>
+            <div class="row">
+              <button type="button" class="btn ghost" id="fill-example">Fill example: a 4th child of Mahmoud &amp; Fatma</button>
+              <button type="submit" class="btn">Add &amp; re-reason</button>
+            </div>
+          </form>
+          <div id="add-out"></div>
+        </div>
+
+        <div class="side-col">
+          <div class="card pad">
+            <h2>Try to break it</h2>
+            <p class="muted">Each button asserts one fact that contradicts an axiom. HermiT must reject it, and the change is undone automatically.</p>
+            <div id="breaks" class="breaks"></div>
+            <details class="custom">
+              <summary>Assert your own fact…</summary>
+              <div class="rel-form">
+                <select id="as-s" aria-label="Subject"></select>
+                <select id="as-p" aria-label="Property"></select>
+                <select id="as-o" aria-label="Object"></select>
+                <button class="btn" id="as-go">Assert</button>
+              </div>
+            </details>
+            <div id="break-out"></div>
+          </div>
+          <div class="card pad">
+            <h3>Session edits</h3>
+            <ul id="edit-log" class="edit-log"></ul>
+            <p class="muted small">Nothing is written to the .owl files. Reset brings back the original ontology.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- map & timeline -->
+    <section id="tab-map" class="panel">
+      <div class="map-layout">
+        <div class="card pad">
+          <div class="row"><h2>Where the family was born</h2>
+            <div class="seg small" role="group"><button class="on" data-map="born">Born in</button><button data-map="lives">Lives in</button></div>
+          </div>
+          <svg id="map" viewBox="0 0 900 470" role="img" aria-label="Birthplace map"></svg>
+          <div id="map-info" class="muted small">Click a city to list its people. Coordinates come from the lin:latitude / lin:longitude values.</div>
+        </div>
+        <div class="card pad">
+          <h2>Timeline</h2>
+          <div class="legend small">
+            <span><i class="sw male"></i>Lifespan (male)</span><span><i class="sw female"></i>Lifespan (female)</span>
+            <span><b class="dot birth"></b>Birth</span><span><b class="dot marriage"></b>Marriage</span><span><b class="dot death"></b>Death</span>
+          </div>
+          <svg id="timeline" role="img" aria-label="Timeline"></svg>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- person card drawer -->
+  <aside id="drawer" class="drawer" aria-hidden="true">
+    <button class="close" id="drawer-close" aria-label="Close">×</button>
+    <div id="card"></div>
+  </aside>
+
+  <!-- why modal -->
+  <div id="modal" class="modal" hidden>
+    <div class="modal-box" role="dialog" aria-modal="true">
+      <button class="close" id="modal-close" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="busy" class="busy" hidden><div class="spinner"></div><p id="busy-text">HermiT is reasoning…</p></div>
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="/static/geo.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

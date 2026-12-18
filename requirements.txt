@@ -3,3 +3,6 @@
 # Owlready2 bundles the HermiT reasoner (and the OWL API it is built on).
 owlready2==0.51
 rdflib==7.6.0
+# Lineage Explorer (app/): the local web app and its API tests
+flask==3.1.3
+pytest==9.2.0
