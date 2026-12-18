@@ -162,8 +162,8 @@ local copy with a one-line plug-in manifest fix; the ontology and queries are un
 
 <h2>10. Visualization</h2>
 <div class="row">
-<figure style="flex:1"><img src="figures/ontograf.png" style="width:86mm"><figcaption><b>Figure 13.</b> OntoGraf: classes, subclass and property arcs, and sample individuals</figcaption></figure>
-<figure style="flex:1"><img src="figures/family.png" style="width:86mm"><figcaption><b>Figure 14.</b> OntoGraf: four generations of one family line (parent, marriage and sibling arcs)</figcaption></figure>
+<figure style="flex:1"><img src="figures/ontograf.png" style="width:80mm"><figcaption><b>Figure 13.</b> OntoGraf: classes, subclass and property arcs, and sample individuals</figcaption></figure>
+<figure style="flex:1"><img src="figures/family.png" style="width:80mm"><figcaption><b>Figure 14.</b> OntoGraf: four generations of one family line (parent, marriage and sibling arcs)</figcaption></figure>
 </div>
 
 <h2>11. Conclusion</h2>
@@ -173,10 +173,14 @@ questions (ancestors, people with two or more children, grandchildren, people bo
 validation passes all 65 rubric checks (102 with the extension in §12).</p>
 
 <h2>12. Bonus: kinship extension and Lineage Explorer</h2>
-<p><code>lineage-kinship.owl</code> imports the graded ontology unchanged. Property chains add cousins, aunts, uncles and
-in-laws; seven DL-safe SWRL rules (S1–S7, in Protégé's SWRLTab) add what OWL cannot say, such as two <i>different</i>
-people sharing a parent. HermiT then answers <code>hasFirstCousin value Omar_ElMasry</code> with Hana, Karim and Tarek.
-<b>Lineage Explorer</b>, a local web app running HermiT, shows asserted versus inferred facts and why each was inferred.</p>
+<div class="row" style="align-items:center">
+<p style="flex:1;margin:0"><code>lineage-kinship.owl</code> imports the graded ontology unchanged. Property chains add cousins,
+aunts, uncles and in-laws; seven DL-safe SWRL rules (S1–S7, in Protégé's SWRLTab) add what OWL cannot say, such as two
+<i>different</i> people sharing a parent. HermiT then answers <code>hasFirstCousin value Omar_ElMasry</code> with Hana,
+Karim and Tarek. <b>Lineage Explorer</b>, a local web app running HermiT, shows asserted versus inferred facts and why
+each was inferred (Figure 15).</p>
+<figure style="margin:0"><img src="figures/app-why.png" style="width:52mm"><figcaption><b>Figure 15.</b> Why? for a grandparent</figcaption></figure>
+</div>
 
 </body>
 </html>

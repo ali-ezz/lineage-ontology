@@ -10,7 +10,7 @@ Documentation release. The ontology files are unchanged; the base keeps version 
 
 ### Changed
 
-- The report has a short section 12 on the kinship extension and Lineage Explorer, and its conclusion gives the check count with the extension (102). It stays at five pages.
+- The report has a short section 12 on the kinship extension and Lineage Explorer, with a screenshot of the app, and its conclusion gives the check count with the extension (102). It stays at five pages.
 
 ## [1.1.0] - 2026-12-18
 
