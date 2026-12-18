@@ -4,6 +4,14 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+## [1.1.1] - 2026-12-18
+
+Documentation release. The ontology files are unchanged; the base keeps version IRI `…/lineage/1.0.0`.
+
+### Changed
+
+- The report has a short section 12 on the kinship extension and Lineage Explorer, and its conclusion gives the check count with the extension (102). It stays at five pages.
+
 ## [1.1.0] - 2026-12-18
 
 The base ontology is unchanged and keeps version IRI `…/lineage/1.0.0`.
@@ -42,7 +50,8 @@ Documentation release. The ontology is unchanged and keeps version IRI `…/line
 - Automated validation with HermiT, run locally by `make validate` and in GitHub Actions.
 - Design note, Protégé screenshots and README.
 
-[Unreleased]: https://github.com/ali-ezz/lineage-ontology/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/ali-ezz/lineage-ontology/compare/v1.1.1...HEAD
+[1.1.1]: https://github.com/ali-ezz/lineage-ontology/compare/v1.1.0...v1.1.1
 [1.1.0]: https://github.com/ali-ezz/lineage-ontology/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ali-ezz/lineage-ontology/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ali-ezz/lineage-ontology/releases/tag/v1.0.0
