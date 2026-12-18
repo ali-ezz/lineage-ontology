@@ -214,6 +214,6 @@ Queries 01–07 return the same rows on the raw file (Protégé's SPARQL tab) an
 | 6 | HermiT consistent; ≥2 DL queries, one inferred | consistent (OWL API + Owlready2); 9 DL queries, all answers reasoner-derived |
 | 7 | ≥2 SPARQL queries, one with FILTER/aggregate | 8 queries; grandchildren of Mahmoud; born before 1980 (FILTER); COUNT/GROUP BY |
 | 8 | Functional, Transitive, Symmetric in use | Functional `hasFather`/`hasMother`/`bornIn` (+7 data); Transitive `ancestorOf`/`descendantOf`/`locatedIn`; Symmetric `marriedTo`/`siblingOf`. Inferences checked: all 13 reverse marriage/sibling links, 26 `hasChild` links, `Cairo locatedIn Egypt`, `Mahmoud ancestorOf Adam`. Functional and disjointness checked by adding a violation (a second father, a second birthplace, Adam typed Female), each of which HermiT reports as inconsistent |
-| 9 | Visualisation | Clean, labelled model; OntoGraf views in [screenshots/](screenshots/README.md) |
+| 9 | Visualization | Clean, labelled model; OntoGraf views in [screenshots/](screenshots/README.md) |
 
 `make validate` checks every row automatically. It prints a checklist and writes `results/validation-report.md`.

@@ -312,7 +312,7 @@ Built for **DSC404 Knowledgebase Management Systems** at Helwan National Univers
 | 6 | Reasoner consistency and DL queries | HermiT consistent, 9 DL queries in [queries/dl](queries/dl) | [08](docs/screenshots/08-reasoner-consistent.png), [09](docs/screenshots/09-dl-query-ancestors.png), [10](docs/screenshots/10-dl-query-parents-of-many.png), [10b](docs/screenshots/10b-dl-query-great-grandparents.png) |
 | 7 | SPARQL with FILTER or aggregate | 8 queries in [queries/sparql](queries/sparql) | [11](docs/screenshots/11-sparql-grandchildren.png), [12](docs/screenshots/12-sparql-born-before-1980.png), [12b](docs/screenshots/12b-sparql-children-per-parent.png) |
 | 8 | Functional, Transitive and Symmetric properties | `hasFather`, `ancestorOf`, `marriedTo` and others | [04a](docs/screenshots/04a-symmetric.png), [04b](docs/screenshots/04b-functional.png), [07](docs/screenshots/07-inferred-assertions.png), [07b](docs/screenshots/07b-inferred-symmetric.png) |
-| 9 | Visualisation | OntoGraf views and Mermaid diagrams | [13](docs/screenshots/13-ontograf.png), [14](docs/screenshots/14-ontograf-family.png) |
+| 9 | Visualization | OntoGraf views and Mermaid diagrams | [13](docs/screenshots/13-ontograf.png), [14](docs/screenshots/14-ontograf-family.png) |
 
 ## License
 

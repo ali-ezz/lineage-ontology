@@ -5,8 +5,8 @@ type: software
 authors:
   - given-names: Ali
     family-names: Ezz
-version: 1.0.0
-date-released: 2026-12-12
+version: 1.0.1
+date-released: 2026-12-18
 license:
   - MIT
   - CC-BY-4.0

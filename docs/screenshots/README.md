@@ -22,8 +22,8 @@ The images are 2x renderings of the Protégé window contents (no operating-syst
 | `11-sparql-grandchildren.png` | `queries/sparql/01-*.rq`: 5 rows | SPARQL |
 | `12-sparql-born-before-1980.png` | `queries/sparql/02-*.rq`: 11 rows | SPARQL with FILTER |
 | `12b-sparql-children-per-parent.png` | `queries/sparql/03-*.rq`: 12 rows | SPARQL with COUNT / GROUP BY |
-| `13-ontograf.png` | OntoGraf: classes, property arcs and sample individuals | Visualisation |
-| `14-ontograf-family.png` | OntoGraf: four generations of one family line | Visualisation |
+| `13-ontograf.png` | OntoGraf: classes, property arcs and sample individuals | Visualization |
+| `14-ontograf-family.png` | OntoGraf: four generations of one family line | Visualization |
 
 ## Note on the SPARQL Query tab
 
