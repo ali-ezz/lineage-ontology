@@ -17,8 +17,10 @@ help:
 	@echo "make docs      build the HTML documentation site into site/ (deployed to GitHub Pages by CI)"
 	@echo "make clean     remove the virtual environment and caches"
 
+# `python -m venv` refuses to run over a symlinked .venv, so create it only when
+# there is no working interpreter in it; otherwise just update the packages.
 $(STAMP): requirements.txt
-	$(PYTHON) -m venv $(VENV)
+	$(BIN)/python -c "" 2>/dev/null || $(PYTHON) -m venv $(VENV)
 	$(BIN)/python -m pip install --quiet --upgrade pip
 	$(BIN)/python -m pip install --quiet -r requirements.txt
 	@touch $(STAMP)
@@ -53,6 +55,6 @@ report: report/.venv/.installed
 	report/.venv/bin/python report/build.py
 
 report/.venv/.installed: report/requirements.txt
-	$(PYTHON) -m venv report/.venv
+	report/.venv/bin/python -c "" 2>/dev/null || $(PYTHON) -m venv report/.venv
 	report/.venv/bin/python -m pip install --quiet -r report/requirements.txt
 	@touch $@
