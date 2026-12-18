@@ -1,0 +1,9 @@
+Title: All aunts
+In Protégé open lineage-kinship.owl, start HermiT, then run this in the DL Query tab (tick "Instances").
+
+Query:
+Aunt
+
+Expected instances (with HermiT):
+Mona_ElMasry
+Sara_ElMasry

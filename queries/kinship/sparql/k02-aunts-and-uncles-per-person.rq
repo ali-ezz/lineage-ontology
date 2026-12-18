@@ -1,0 +1,10 @@
+# Number of aunts and uncles per person (COUNT, GROUP BY)
+# expected-rows-asserted: 0
+# expected-rows-inferred: 10
+PREFIX lin: <https://ali-ezz.github.io/lineage-ontology/lineage#>
+
+SELECT ?person (COUNT(DISTINCT ?relative) AS ?auntsAndUncles) WHERE {
+  ?person lin:hasAuntOrUncle ?relative .
+}
+GROUP BY ?person
+ORDER BY DESC(?auntsAndUncles) ?person

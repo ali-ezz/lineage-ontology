@@ -1,0 +1,12 @@
+# Parents-in-law and siblings-in-law of those who married into the family (UNION)
+# expected-rows-asserted: 0
+# expected-rows-inferred: 10
+PREFIX lin: <https://ali-ezz.github.io/lineage-ontology/lineage#>
+
+SELECT ?person ?relation ?relative WHERE {
+  VALUES ?person { lin:Laila_Mostafa lin:Aisha_Farouk lin:Mostafa_Ibrahim }
+  { ?person lin:hasParentInLaw ?relative . BIND("parent-in-law" AS ?relation) }
+  UNION
+  { ?person lin:hasSiblingInLaw ?relative . BIND("sibling-in-law" AS ?relation) }
+}
+ORDER BY ?person ?relation ?relative

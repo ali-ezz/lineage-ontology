@@ -1,0 +1,9 @@
+Title: Parents-in-law of Laila
+In Protégé open lineage-kinship.owl, start HermiT, then run this in the DL Query tab (tick "Instances").
+
+Query:
+hasChildInLaw value Laila_Mostafa
+
+Expected instances (with HermiT):
+Ahmed_ElMasry
+Aisha_Farouk

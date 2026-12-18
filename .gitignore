@@ -14,3 +14,6 @@ catalog-v001.xml
 
 # OS
 .DS_Store
+
+# ...but the hand-written import catalog of the kinship extension is tracked
+!ontology/catalog-v001.xml

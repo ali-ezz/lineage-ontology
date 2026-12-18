@@ -1,0 +1,8 @@
+Title: Widowed people
+In Protégé open lineage-kinship.owl, start HermiT, then run this in the DL Query tab (tick "Instances").
+
+Query:
+Widowed
+
+Expected instances (with HermiT):
+Mona_ElMasry

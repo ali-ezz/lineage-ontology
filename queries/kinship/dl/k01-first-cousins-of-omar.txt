@@ -1,0 +1,10 @@
+Title: First cousins of Omar
+In Protégé open lineage-kinship.owl, start HermiT, then run this in the DL Query tab (tick "Instances").
+
+Query:
+hasFirstCousin value Omar_ElMasry
+
+Expected instances (with HermiT):
+Hana_Abdelrahman
+Karim_ElMasry
+Tarek_Abdelrahman

@@ -1,0 +1,377 @@
+@prefix dcterms: <http://purl.org/dc/terms/> .
+@prefix lin: <https://ali-ezz.github.io/lineage-ontology/lineage#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix swrl: <http://www.w3.org/2003/11/swrl#> .
+@prefix var: <urn:swrl:var#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+dcterms:created a owl:AnnotationProperty .
+
+dcterms:creator a owl:AnnotationProperty .
+
+dcterms:description a owl:AnnotationProperty .
+
+dcterms:license a owl:AnnotationProperty .
+
+dcterms:title a owl:AnnotationProperty .
+
+lin:Aunt a owl:Class ;
+    rdfs:label "عمة / خالة"@ar,
+        "Aunt"@en ;
+    rdfs:comment "Defined class: a female with a nephew or niece."@en ;
+    rdfs:subClassOf lin:Person ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Female [ a owl:Restriction ;
+                        owl:onProperty lin:hasNephewOrNiece ;
+                        owl:someValuesFrom lin:Person ] ) ] .
+
+lin:Cousin a owl:Class ;
+    rdfs:label "ابن العم أو الخال"@ar,
+        "Cousin"@en ;
+    rdfs:comment "Defined class: a person who has a first cousin."@en ;
+    rdfs:subClassOf lin:Person ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:onProperty lin:hasFirstCousin ;
+                        owl:someValuesFrom lin:Person ] ) ] .
+
+lin:Uncle a owl:Class ;
+    rdfs:label "عم / خال"@ar,
+        "Uncle"@en ;
+    rdfs:comment "Defined class: a male with a nephew or niece."@en ;
+    rdfs:subClassOf lin:Person ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Male [ a owl:Restriction ;
+                        owl:onProperty lin:hasNephewOrNiece ;
+                        owl:someValuesFrom lin:Person ] ) ] .
+
+lin:hasChildInLaw a owl:ObjectProperty ;
+    rdfs:label "له زوج ابنة أو زوجة ابن"@ar,
+        "has child-in-law"@en ;
+    rdfs:comment "Inverse of hasParentInLaw."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:inverseOf lin:hasParentInLaw .
+
+lin:hasSecondCousin a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "له قريب من الدرجة الثانية"@ar,
+        "has second cousin"@en ;
+    rdfs:comment "A child of a parent's first cousin (hasParent o hasFirstCousin o hasChild)."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:propertyChainAxiom ( lin:hasParent lin:hasFirstCousin lin:hasChild ) .
+
+lin:hasSiblingInLaw a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "له صهر أو سلف"@ar,
+        "has sibling-in-law"@en ;
+    rdfs:comment "A spouse's sibling, or a sibling's spouse."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:propertyChainAxiom ( lin:marriedTo lin:hasBloodSibling ),
+        ( lin:hasBloodSibling lin:marriedTo ) .
+
+lin:siblingOf rdfs:subPropertyOf lin:hasBloodSibling .
+
+<https://ali-ezz.github.io/lineage-ontology/lineage-kinship> a owl:Ontology ;
+    rdfs:label "Lineage kinship extension"@en ;
+    dcterms:created "2026-12-18"^^xsd:string ;
+    dcterms:creator "Ali Ezz"^^xsd:string ;
+    dcterms:description "Extends the Lineage family-tree ontology with aunts and uncles, nephews and nieces, first and second cousins and in-laws, using OWL 2 property chains and DL-safe SWRL rules."@en ;
+    dcterms:license <https://creativecommons.org/licenses/by/4.0/> ;
+    dcterms:title "Lineage kinship extension"@en ;
+    rdfs:comment "Generated from scripts/build_kinship.py; do not edit by hand."@en ;
+    owl:imports <https://ali-ezz.github.io/lineage-ontology/lineage> ;
+    owl:versionIRI <https://ali-ezz.github.io/lineage-ontology/lineage-kinship/1.0.0> ;
+    owl:versionInfo "1.0.0"^^xsd:string .
+
+lin:LivingPerson a owl:Class ;
+    rdfs:label "شخص على قيد الحياة"@ar,
+        "Living person"@en ;
+    rdfs:comment "Defined class: a person whose isLiving value is true."@en ;
+    rdfs:subClassOf lin:Person ;
+    owl:equivalentClass [ a owl:Class ;
+            owl:intersectionOf ( lin:Person [ a owl:Restriction ;
+                        owl:hasValue true ;
+                        owl:onProperty lin:isLiving ] ) ] .
+
+lin:Orphan a owl:Class ;
+    rdfs:label "يتيم الأبوين"@ar,
+        "Orphan"@en ;
+    rdfs:comment "Both parents are deceased (SWRL rule)."@en ;
+    rdfs:subClassOf lin:Person .
+
+lin:Widowed a owl:Class ;
+    rdfs:label "أرمل / أرملة"@ar,
+        "Widowed person"@en ;
+    rdfs:comment "A living person whose spouse is deceased (SWRL rule)."@en ;
+    rdfs:subClassOf lin:Person .
+
+lin:hasAunt a owl:ObjectProperty ;
+    rdfs:label "لها عمة / خالة"@ar,
+        "has aunt"@en ;
+    rdfs:comment "A female aunt-or-uncle, inferred by SWRL rule."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:hasAuntOrUncle .
+
+lin:hasNephew a owl:ObjectProperty ;
+    rdfs:label "له ابن أخ / أخت"@ar,
+        "has nephew"@en ;
+    rdfs:comment "A male nephew-or-niece, inferred by SWRL rule."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:hasNephewOrNiece .
+
+lin:hasNiece a owl:ObjectProperty ;
+    rdfs:label "له ابنة أخ / أخت"@ar,
+        "has niece"@en ;
+    rdfs:comment "A female nephew-or-niece, inferred by SWRL rule."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:hasNephewOrNiece .
+
+lin:hasParentInLaw a owl:ObjectProperty ;
+    rdfs:label "له حمو أو حماة"@ar,
+        "has parent-in-law"@en ;
+    rdfs:comment "A parent of the person's spouse (marriedTo o hasParent)."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:propertyChainAxiom ( lin:marriedTo lin:hasParent ) .
+
+lin:hasUncle a owl:ObjectProperty ;
+    rdfs:label "له عم / خال"@ar,
+        "has uncle"@en ;
+    rdfs:comment "A male aunt-or-uncle, inferred by SWRL rule."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    rdfs:subPropertyOf lin:hasAuntOrUncle .
+
+lin:hasFirstCousin a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "له ابن عم أو خال (درجة أولى)"@ar,
+        "has first cousin"@en ;
+    rdfs:comment "A child of an aunt or uncle (hasParent o hasBloodSibling o hasChild)."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:propertyChainAxiom ( lin:hasParent lin:hasBloodSibling lin:hasChild ) .
+
+var:f a swrl:Variable .
+
+var:m a swrl:Variable .
+
+lin:hasAuntOrUncle a owl:ObjectProperty ;
+    rdfs:label "له عم أو خال"@ar,
+        "has aunt or uncle"@en ;
+    rdfs:comment "A blood sibling of one of the person's parents (hasParent o hasBloodSibling)."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:propertyChainAxiom ( lin:hasParent lin:hasBloodSibling ) .
+
+var:a a swrl:Variable .
+
+var:u a swrl:Variable .
+
+lin:hasNephewOrNiece a owl:ObjectProperty ;
+    rdfs:label "له ابن أو ابنة أخ أو أخت"@ar,
+        "has nephew or niece"@en ;
+    rdfs:comment "Inverse of hasAuntOrUncle."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person ;
+    owl:inverseOf lin:hasAuntOrUncle .
+
+var:y a swrl:Variable .
+
+var:n a swrl:Variable .
+
+lin:hasBloodSibling a owl:ObjectProperty,
+        owl:SymmetricProperty ;
+    rdfs:label "له أخ أو أخت"@ar,
+        "has blood sibling"@en ;
+    rdfs:comment "A sibling: either asserted with siblingOf, or a different person who shares a parent (SWRL rule). siblingOf itself is left exactly as the base ontology defines it."@en ;
+    rdfs:domain lin:Person ;
+    rdfs:range lin:Person .
+
+var:p a swrl:Variable .
+
+var:x a swrl:Variable .
+
+[] a swrl:Imp ;
+    rdfs:label "S1 shared parent makes siblings"@en ;
+    rdfs:comment "Two different people with a common parent are blood siblings."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:p ;
+                    swrl:propertyPredicate lin:hasParent ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 var:y ;
+                            swrl:argument2 var:p ;
+                            swrl:propertyPredicate lin:hasParent ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:DifferentIndividualsAtom ;
+                                    swrl:argument1 var:x ;
+                                    swrl:argument2 var:y ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:y ;
+                    swrl:propertyPredicate lin:hasBloodSibling ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "S2 uncle"@en ;
+    rdfs:comment "A male sibling of a parent is an uncle."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:p ;
+                    swrl:propertyPredicate lin:hasParent ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 var:p ;
+                            swrl:argument2 var:u ;
+                            swrl:propertyPredicate lin:hasBloodSibling ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:ClassAtom ;
+                                    swrl:argument1 var:u ;
+                                    swrl:classPredicate lin:Male ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:u ;
+                    swrl:propertyPredicate lin:hasUncle ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "S3 aunt"@en ;
+    rdfs:comment "A female sibling of a parent is an aunt."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:p ;
+                    swrl:propertyPredicate lin:hasParent ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 var:p ;
+                            swrl:argument2 var:a ;
+                            swrl:propertyPredicate lin:hasBloodSibling ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:ClassAtom ;
+                                    swrl:argument1 var:a ;
+                                    swrl:classPredicate lin:Female ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:a ;
+                    swrl:propertyPredicate lin:hasAunt ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "S4 nephew"@en ;
+    rdfs:comment "A male child of a sibling is a nephew."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:p ;
+                    swrl:propertyPredicate lin:hasBloodSibling ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 var:p ;
+                            swrl:argument2 var:n ;
+                            swrl:propertyPredicate lin:hasChild ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:ClassAtom ;
+                                    swrl:argument1 var:n ;
+                                    swrl:classPredicate lin:Male ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:n ;
+                    swrl:propertyPredicate lin:hasNephew ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "S5 niece"@en ;
+    rdfs:comment "A female child of a sibling is a niece."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:p ;
+                    swrl:propertyPredicate lin:hasBloodSibling ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 var:p ;
+                            swrl:argument2 var:n ;
+                            swrl:propertyPredicate lin:hasChild ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:ClassAtom ;
+                                    swrl:argument1 var:n ;
+                                    swrl:classPredicate lin:Female ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:n ;
+                    swrl:propertyPredicate lin:hasNiece ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "S6 orphan"@en ;
+    rdfs:comment "Both parents deceased."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:f ;
+                    swrl:propertyPredicate lin:hasFather ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:IndividualPropertyAtom ;
+                            swrl:argument1 var:x ;
+                            swrl:argument2 var:m ;
+                            swrl:propertyPredicate lin:hasMother ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:ClassAtom ;
+                                    swrl:argument1 var:f ;
+                                    swrl:classPredicate lin:DeceasedPerson ] ;
+                            rdf:rest [ a swrl:AtomList ;
+                                    rdf:first [ a swrl:ClassAtom ;
+                                            swrl:argument1 var:m ;
+                                            swrl:classPredicate lin:DeceasedPerson ] ;
+                                    rdf:rest () ] ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:ClassAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:classPredicate lin:Orphan ] ;
+            rdf:rest () ] .
+
+[] a swrl:Imp ;
+    rdfs:label "S7 widowed"@en ;
+    rdfs:comment "Alive, and married to someone who has died."@en ;
+    swrl:body [ a swrl:AtomList ;
+            rdf:first [ a swrl:IndividualPropertyAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:argument2 var:y ;
+                    swrl:propertyPredicate lin:marriedTo ] ;
+            rdf:rest [ a swrl:AtomList ;
+                    rdf:first [ a swrl:ClassAtom ;
+                            swrl:argument1 var:y ;
+                            swrl:classPredicate lin:DeceasedPerson ] ;
+                    rdf:rest [ a swrl:AtomList ;
+                            rdf:first [ a swrl:ClassAtom ;
+                                    swrl:argument1 var:x ;
+                                    swrl:classPredicate lin:LivingPerson ] ;
+                            rdf:rest () ] ] ] ;
+    swrl:head [ a swrl:AtomList ;
+            rdf:first [ a swrl:ClassAtom ;
+                    swrl:argument1 var:x ;
+                    swrl:classPredicate lin:Widowed ] ;
+            rdf:rest () ] .
+

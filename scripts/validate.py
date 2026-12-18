@@ -19,6 +19,9 @@ What it does, in order:
                       on the inferred graph; row counts are compared with the
                       expected-rows headers.
 
+Section K repeats the essentials for the kinship extension
+(ontology/lineage-kinship.owl, which imports the base): see queries/kinship/.
+
 Results are written to results/ and a rubric checklist is printed. The exit
 status is non-zero if anything fails.
 """
@@ -503,6 +506,185 @@ def sparql(ag: Graph, ig: Graph) -> list[dict]:
 
 
 # ---------------------------------------------------------------------------
+# K. kinship extension (ontology/lineage-kinship.owl, imports the base)
+# ---------------------------------------------------------------------------
+KIN_FILE = ROOT / "ontology" / "lineage-kinship.owl"
+KIN_TTL = ROOT / "ontology" / "lineage-kinship.ttl"
+CATALOG = ROOT / "ontology" / "catalog-v001.xml"
+KIN_DIR = ROOT / "queries" / "kinship"
+
+# every property / class that a property chain or SWRL rule has to populate
+KIN_CHAINS = ["hasAuntOrUncle", "hasFirstCousin", "hasSecondCousin", "hasParentInLaw", "hasSiblingInLaw"]
+
+
+def kinship_nt(extra_nt: str = "") -> str:
+    """Base + extension as one N-Triples document (import already resolved)."""
+    merged = Graph().parse(OWL_FILE, format="xml")
+    ext = Graph().parse(KIN_FILE, format="xml")
+    ext_onto = next(ext.subjects(OWL.imports, None))
+    ext.remove((ext_onto, None, None))          # one ontology header is enough
+    merged += ext
+    return merged.serialize(format="nt") + extra_nt
+
+
+def load_kinship(extra_nt: str = "") -> owlready2.World:
+    world = owlready2.World()
+    world.get_ontology(BASE[:-1]).load(
+        fileobj=io.BytesIO(kinship_nt(extra_nt).encode("utf-8")), format="ntriples")
+    return world
+
+
+def close_subproperties(ig: Graph, axioms: Graph) -> None:
+    """Owlready2 does not repeat a fact on a super-property when it already holds
+    on a sub-property (hasUncle but no hasAuntOrUncle). Protégé shows both, so
+    add them back before running SPARQL."""
+    subs = list(axioms.subject_objects(RDFS.subPropertyOf))
+    size = -1
+    while size != len(ig):
+        size = len(ig)
+        for sub, sup in subs:
+            for s, o in list(ig.subject_objects(sub)):
+                ig.add((s, sup, o))
+
+
+def kinship_checks(ag: Graph, base_bytes: dict) -> tuple[list[dict], list[dict]]:
+    heading("K. Kinship extension")
+    import build_kinship  # noqa: E402  (scripts/ is on sys.path since build_checks)
+
+    kg = Graph().parse(KIN_FILE, format="xml")
+    check("K", "lineage-kinship.owl and .ttl contain the same graph",
+          isomorphic(kg, Graph().parse(KIN_TTL, format="turtle")), f"{len(kg)} triples")
+    check("K", "extension files are up to date with scripts/build_kinship.py",
+          isomorphic(kg, build_kinship.g), "run `make kinship` if this fails")
+    check("K", "catalog-v001.xml maps the import to the local lineage.owl",
+          CATALOG.read_text(encoding="utf-8") == build_kinship.CATALOG)
+
+    here = Path(owlready2.__file__).parent / "hermit"
+    cp = f"{here}{':' if sys.platform != 'win32' else ';'}{here / 'HermiT.jar'}"
+    cmd = [owlready2.JAVA_EXE, "-cp", cp, str(ROOT / "scripts" / "CheckImports.java"),
+           str(KIN_FILE), BASE[:-1], str(OWL_FILE)]
+    out = subprocess.run(cmd, capture_output=True, text=True, timeout=300)
+    res = dict(l.split("=", 1) for l in out.stdout.splitlines() if "=" in l and not l.startswith("violation:"))
+    error = (out.stderr.strip().splitlines() or ["no output"])[0][:200]
+    check("K", "extension parses with the OWL API and resolves its import",
+          res.get("imports") == "1", f"{res.get('rules')} SWRL rules loaded" if res else error)
+    check("K", "extension + import is within the OWL 2 DL profile",
+          res.get("violations") == "0", f"{res.get('violations')} violations")
+    check("K", "HermiT (OWL API): extension with import is consistent", res.get("consistent") == "true")
+
+    world = load_kinship()
+    try:
+        reason(world)
+        consistent = True
+    except owlready2.OwlReadyInconsistentOntologyError:
+        consistent = False
+    check("K", "HermiT (Owlready2): extension with import is consistent", consistent)
+    ig = Graph()
+    if consistent:
+        for t in world.as_rdflib_graph().triples((None, None, None)):
+            ig.add(t)
+    asserted = Graph().parse(data=kinship_nt(), format="nt")
+    close_subproperties(ig, asserted)
+
+    # the chains on their own: the same ontology with every SWRL rule removed
+    no_rules = Graph().parse(data=kinship_nt(), format="nt")
+    for imp in list(no_rules.subjects(RDF.type, URIRef("http://www.w3.org/2003/11/swrl#Imp"))):
+        no_rules.remove((imp, None, None))
+    cworld = owlready2.World()
+    cworld.get_ontology(BASE[:-1]).load(
+        fileobj=io.BytesIO(no_rules.serialize(format="nt").encode("utf-8")), format="ntriples")
+    reason(cworld)
+    cg = Graph()
+    for t in cworld.as_rdflib_graph().triples((None, None, None)):
+        cg.add(t)
+    cworld.close()
+
+    def new_facts(name: str, graph: Graph = None) -> list[tuple]:
+        term = LIN[name]
+        graph = ig if graph is None else graph
+        if (term, RDF.type, OWL.Class) in asserted:
+            found = ((s, RDF.type, term) for s in graph.subjects(RDF.type, term))
+        else:
+            found = ((s, term, o) for s, o in graph.subject_objects(term))
+        return sorted(t for t in found if t not in asserted and in_lin(t[0]))
+
+    def example(facts) -> str:
+        if not facts:
+            return "nothing inferred"
+        s, p, o = facts[0]
+        return f"{len(facts)} inferred, e.g. {local(s)} {'a' if p == RDF.type else local(p)} {local(o)}"
+
+    for name in KIN_CHAINS:
+        facts = new_facts(name, cg)
+        check("K", f"property chain for {name} infers facts (rules removed)", facts, example(facts))
+    for rule_name, head in build_kinship.RULES:
+        facts = new_facts(local(head))
+        check("K", f"SWRL rule {rule_name} infers facts", facts, example(facts))
+    check("K", "rule S1 makes Ahmed and Youssef siblings (not asserted)",
+          (LIN.Ahmed_ElMasry, LIN.hasBloodSibling, LIN.Youssef_ElMasry) in ig)
+    for name in ("LivingPerson", "Uncle", "Aunt", "Cousin"):
+        facts = new_facts(name)
+        check("K", f"defined class {name} is populated by the reasoner", facts, f"{len(facts)} members")
+    world.close()
+
+    # DL queries: one helper class per query, in a separate world
+    queries = [parse_dl_file(p) for p in sorted((KIN_DIR / "dl").glob("*.txt"))]
+    qworld = load_kinship()
+    qonto = qworld.get_ontology("http://example.org/lineage-kinship-queries")
+    with qonto:
+        for n, q in enumerate(queries):
+            q["class"] = owlready2.types.new_class(f"KinQuery{n:02d}", (owlready2.Thing,))
+            q["class"].equivalent_to = [Manchester(q["query"], qworld).parse()]
+    reason(qworld)
+    inds = set(named(ag, OWL.NamedIndividual))
+    for q in queries:
+        q["actual"] = sorted(i.name for i in q["class"].instances() if URIRef(i.iri) in inds)
+        q["inferred"] = list(q["actual"])   # no kinship fact is asserted
+        q["ok"] = q["actual"] == q["expected"]
+        check("K", f"DL `{q['query']}`", q["ok"],
+              f"{len(q['actual'])} results"
+              + ("" if q["ok"] else f"; expected {q['expected']}, got {q['actual']}"))
+    qworld.close()
+    check("K", "4 to 6 kinship DL queries", 4 <= len(queries) <= 6, str(len(queries)))
+
+    sp = []
+    for path in sorted((KIN_DIR / "sparql").glob("*.rq")):
+        text = path.read_text(encoding="utf-8")
+        exp = {k: int(v) for k, v in re.findall(r"#\s*expected-rows-(asserted|inferred):\s*(\d+)", text)}
+        before, after = list(asserted.query(text)), ig.query(text)
+        rows = list(after)
+        ok = len(before) == exp.get("asserted") and len(rows) == exp.get("inferred")
+        check("K", path.name, ok, f"{len(before)} rows on asserted, {len(rows)} on inferred"
+              + ("" if ok else f" (expected {exp})"))
+        sp.append({"file": path.name, "title": text.splitlines()[0].lstrip("# ").strip(), "text": text,
+                   "ok": ok, "vars": [str(v) for v in after.vars],
+                   "rows": [[local(v) for v in row] for row in rows],
+                   "asserted": len(before), "inferred": len(rows)})
+    check("K", "2 to 4 kinship SPARQL queries", 2 <= len(sp) <= 4, str(len(sp)))
+
+    # negative test: denying an inferred cousinship must be a contradiction
+    a = "_:neg"
+    denial = (f"{a} <{RDF.type}> <{OWL.NegativePropertyAssertion}> .\n"
+              f"{a} <{OWL.sourceIndividual}> <{BASE}Omar_ElMasry> .\n"
+              f"{a} <{OWL.assertionProperty}> <{BASE}hasFirstCousin> .\n"
+              f"{a} <{OWL.targetIndividual}> <{BASE}Karim_ElMasry> .\n")
+    w = load_kinship(denial)
+    try:
+        reason(w)
+        inconsistent = False
+    except owlready2.OwlReadyInconsistentOntologyError:
+        inconsistent = True
+    w.close()
+    check("K", "negative test: 'Karim is not Omar's first cousin' is rejected", inconsistent,
+          "HermiT reports inconsistency" if inconsistent else "HermiT accepted the denial")
+
+    check("K", "base lineage.owl / lineage.ttl untouched by the extension run",
+          all(p.read_bytes() == b for p, b in base_bytes.items())
+          and isomorphic(ag, sys.modules["build_ontology"].g))
+    return queries, sp
+
+
+# ---------------------------------------------------------------------------
 # results
 # ---------------------------------------------------------------------------
 def md_table(header, rows) -> str:
@@ -512,31 +694,38 @@ def md_table(header, rows) -> str:
     return "\n".join(lines)
 
 
-def write_results(dl: list[dict], sp: list[dict]) -> None:
-    for sub in ("sparql", "dl"):
-        d = RESULTS / sub
-        d.mkdir(parents=True, exist_ok=True)
-        for f in d.glob("*.md"):
-            f.unlink()
-    for q in sp:
-        body = (f"# {q['title']}\n\nSource: [`queries/sparql/{q['file']}`](../../queries/sparql/{q['file']})"
-                f"  \nRows: **{q['inferred']}** on the inferred graph, {q['asserted']} on the asserted file"
-                f"  \nStatus: {'PASS' if q['ok'] else 'FAIL'}\n\n```sparql\n{q['text'].strip()}\n```\n\n"
-                + md_table(q["vars"], q["rows"]) + "\n")
-        (RESULTS / "sparql" / q["file"].replace(".rq", ".md")).write_text(body, encoding="utf-8")
-    for q in dl:
-        rows = [[a, "inferred" if a in q.get("inferred", []) else "asserted"] for a in q.get("actual", [])]
-        body = (f"# {q['title']}\n\nSource: [`queries/dl/{q['file']}`](../../queries/dl/{q['file']})"
-                f"  \nResults: **{len(q.get('actual', []))}** ({len(q.get('inferred', []))} inferred by HermiT)"
-                f"  \nStatus: {'PASS' if q.get('ok') else 'FAIL'}\n\n```\n{q['query']}\n```\n\n"
-                + md_table(["Individual", "How"], rows) + "\n")
-        (RESULTS / "dl" / q["file"].replace(".txt", ".md")).write_text(body, encoding="utf-8")
+def write_results(dl: list[dict], sp: list[dict], kin: tuple) -> None:
+    kdl, ksp = kin
+    write_query_results(dl, sp, RESULTS, "queries")
+    write_query_results(kdl, ksp, RESULTS / "kinship", "queries/kinship")
 
     rubric = ["# Validation report", "",
               "Generated by `make validate` (scripts/validate.py). Do not edit by hand.", "",
               md_table(["Section", "Check", "Result", "Detail"],
                        [[s, n, "PASS" if ok else "**FAIL**", d] for s, n, ok, d in CHECKS]), ""]
     (RESULTS / "validation-report.md").write_text("\n".join(rubric), encoding="utf-8")
+
+
+def write_query_results(dl: list[dict], sp: list[dict], results: Path, source: str) -> None:
+    up = "../" * (len(results.relative_to(ROOT).parts) + 1)
+    for sub in ("sparql", "dl"):
+        d = results / sub
+        d.mkdir(parents=True, exist_ok=True)
+        for f in d.glob("*.md"):
+            f.unlink()
+    for q in sp:
+        body = (f"# {q['title']}\n\nSource: [`{source}/sparql/{q['file']}`]({up}{source}/sparql/{q['file']})"
+                f"  \nRows: **{q['inferred']}** on the inferred graph, {q['asserted']} on the asserted file"
+                f"  \nStatus: {'PASS' if q['ok'] else 'FAIL'}\n\n```sparql\n{q['text'].strip()}\n```\n\n"
+                + md_table(q["vars"], q["rows"]) + "\n")
+        (results / "sparql" / q["file"].replace(".rq", ".md")).write_text(body, encoding="utf-8")
+    for q in dl:
+        rows = [[a, "inferred" if a in q.get("inferred", []) else "asserted"] for a in q.get("actual", [])]
+        body = (f"# {q['title']}\n\nSource: [`{source}/dl/{q['file']}`]({up}{source}/dl/{q['file']})"
+                f"  \nResults: **{len(q.get('actual', []))}** ({len(q.get('inferred', []))} inferred by HermiT)"
+                f"  \nStatus: {'PASS' if q.get('ok') else 'FAIL'}\n\n```\n{q['query']}\n```\n\n"
+                + md_table(["Individual", "How"], rows) + "\n")
+        (results / "dl" / q["file"].replace(".txt", ".md")).write_text(body, encoding="utf-8")
 
 
 RUBRIC = [
@@ -548,18 +737,21 @@ RUBRIC = [
     ("6", "HermiT consistency + DL queries"),
     ("7", "SPARQL (FILTER / aggregate)"),
     ("8", "Functional / Transitive / Symmetric with inferences"),
+    ("K", "Kinship extension (bonus)"),
 ]
 
 
 def main() -> int:
     print(f"Lineage ontology validation\nnamespace: {BASE}\nfile: {OWL_FILE.relative_to(ROOT)}")
+    base_bytes = {p: p.read_bytes() for p in (OWL_FILE, TTL_FILE)}
     ag = load_asserted()
     build_checks(ag)
     stats = structure_checks(ag)
     hermit_owlapi()
     ig, dl = reasoning(ag)
     sp = sparql(ag, ig)
-    write_results(dl, sp)
+    kin = kinship_checks(ag, base_bytes)
+    write_results(dl, sp, kin)
 
     c, d, sub, disj = stats["classes"]
     summary = {
@@ -571,6 +763,7 @@ def main() -> int:
         "6": f"consistent; {sum(q.get('ok', False) for q in dl)}/{len(dl)} DL queries pass",
         "7": f"{sum(q['ok'] for q in sp)}/{len(sp)} SPARQL queries pass",
         "8": ", ".join(f"{k.replace('Property', '')}×{len(v)}" for k, v in stats["chars"][0].items()),
+        "K": f"{sum(q['ok'] for q in kin[0])}/{len(kin[0])} DL, {sum(q['ok'] for q in kin[1])}/{len(kin[1])} SPARQL",
     }
     print("\n" + "=" * 78 + "\nRUBRIC CHECKLIST\n" + "=" * 78)
     all_ok = True

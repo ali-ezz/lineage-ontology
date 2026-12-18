@@ -3,12 +3,13 @@ VENV   := .venv
 BIN    := $(VENV)/bin
 STAMP  := $(VENV)/.installed
 
-.PHONY: all help venv build validate docs clean
+.PHONY: all help venv build kinship validate docs clean
 
 all: validate
 
 help:
 	@echo "make build     regenerate ontology/lineage.owl + lineage.ttl from scripts/build_ontology.py"
+	@echo "make kinship   regenerate ontology/lineage-kinship.owl + .ttl from scripts/build_kinship.py"
 	@echo "make validate  run HermiT, DL queries, SPARQL and the rubric checks (writes results/)"
 	@echo "make docs      build the HTML documentation site into site/ (deployed to GitHub Pages by CI)"
 	@echo "make clean     remove the virtual environment and caches"
@@ -23,6 +24,9 @@ venv: $(STAMP)
 
 build: $(STAMP)
 	$(BIN)/python scripts/build_ontology.py
+
+kinship: $(STAMP)
+	$(BIN)/python scripts/build_kinship.py
 
 validate: $(STAMP)
 	$(BIN)/python scripts/validate.py

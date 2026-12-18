@@ -1,0 +1,10 @@
+Title: People whose parents have both died
+In Protégé open lineage-kinship.owl, start HermiT, then run this in the DL Query tab (tick "Instances").
+
+Query:
+Orphan
+
+Expected instances (with HermiT):
+Ahmed_ElMasry
+Mona_ElMasry
+Youssef_ElMasry

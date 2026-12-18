@@ -1,0 +1,9 @@
+Title: Second cousins of Adam
+In Protégé open lineage-kinship.owl, start HermiT, then run this in the DL Query tab (tick "Instances").
+
+Query:
+hasSecondCousin value Adam_ElMasry
+
+Expected instances (with HermiT):
+Salma_Ibrahim
+Ziad_Ibrahim

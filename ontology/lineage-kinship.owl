@@ -1,0 +1,680 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="https://ali-ezz.github.io/lineage-ontology/lineage-kinship/"
+         xmlns:swrl="http://www.w3.org/2003/11/swrl#"
+         xmlns:term="http://purl.org/dc/terms/"
+         xmlns="https://ali-ezz.github.io/lineage-ontology/lineage-kinship/">
+
+<owl:Ontology rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage-kinship">
+  <term:license rdf:resource="https://creativecommons.org/licenses/by/4.0/"/>
+  <owl:imports rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage"/>
+  <owl:versionIRI rdf:resource="1.0.0"/>
+  <term:created rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-12-18</term:created>
+  <term:creator rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Ali Ezz</term:creator>
+  <term:description xml:lang="en">Extends the Lineage family-tree ontology with aunts and uncles, nephews and nieces, first and second cousins and in-laws, using OWL 2 property chains and DL-safe SWRL rules.</term:description>
+  <term:title xml:lang="en">Lineage kinship extension</term:title>
+  <rdfs:comment xml:lang="en">Generated from scripts/build_kinship.py; do not edit by hand.</rdfs:comment>
+  <rdfs:label xml:lang="en">Lineage kinship extension</rdfs:label>
+  <owl:versionInfo rdf:datatype="http://www.w3.org/2001/XMLSchema#string">1.0.0</owl:versionInfo>
+</owl:Ontology>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasAunt">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:subPropertyOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasAuntOrUncle"/>
+  <rdfs:comment xml:lang="en">A female aunt-or-uncle, inferred by SWRL rule.</rdfs:comment>
+  <rdfs:label xml:lang="en">has aunt</rdfs:label>
+  <rdfs:label xml:lang="ar">لها عمة / خالة</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasAuntOrUncle">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment xml:lang="en">A blood sibling of one of the person's parents (hasParent o hasBloodSibling).</rdfs:comment>
+  <rdfs:label xml:lang="en">has aunt or uncle</rdfs:label>
+  <rdfs:label xml:lang="ar">له عم أو خال</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:comment xml:lang="en">A sibling: either asserted with siblingOf, or a different person who shares a parent (SWRL rule). siblingOf itself is left exactly as the base ontology defines it.</rdfs:comment>
+  <rdfs:label xml:lang="en">has blood sibling</rdfs:label>
+  <rdfs:label xml:lang="ar">له أخ أو أخت</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasChildInLaw">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:inverseOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParentInLaw"/>
+  <rdfs:comment xml:lang="en">Inverse of hasParentInLaw.</rdfs:comment>
+  <rdfs:label xml:lang="en">has child-in-law</rdfs:label>
+  <rdfs:label xml:lang="ar">له زوج ابنة أو زوجة ابن</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasParentInLaw">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#marriedTo"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment xml:lang="en">A parent of the person's spouse (marriedTo o hasParent).</rdfs:comment>
+  <rdfs:label xml:lang="en">has parent-in-law</rdfs:label>
+  <rdfs:label xml:lang="ar">له حمو أو حماة</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasFirstCousin">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasChild"/>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment xml:lang="en">A child of an aunt or uncle (hasParent o hasBloodSibling o hasChild).</rdfs:comment>
+  <rdfs:label xml:lang="en">has first cousin</rdfs:label>
+  <rdfs:label xml:lang="ar">له ابن عم أو خال (درجة أولى)</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephew">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:subPropertyOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephewOrNiece"/>
+  <rdfs:comment xml:lang="en">A male nephew-or-niece, inferred by SWRL rule.</rdfs:comment>
+  <rdfs:label xml:lang="en">has nephew</rdfs:label>
+  <rdfs:label xml:lang="ar">له ابن أخ / أخت</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephewOrNiece">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:inverseOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasAuntOrUncle"/>
+  <rdfs:comment xml:lang="en">Inverse of hasAuntOrUncle.</rdfs:comment>
+  <rdfs:label xml:lang="en">has nephew or niece</rdfs:label>
+  <rdfs:label xml:lang="ar">له ابن أو ابنة أخ أو أخت</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasNiece">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:subPropertyOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephewOrNiece"/>
+  <rdfs:comment xml:lang="en">A female nephew-or-niece, inferred by SWRL rule.</rdfs:comment>
+  <rdfs:label xml:lang="en">has niece</rdfs:label>
+  <rdfs:label xml:lang="ar">له ابنة أخ / أخت</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasSecondCousin">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasFirstCousin"/>
+          <rdf:rest>
+            <rdf:Description>
+              <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasChild"/>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </rdf:Description>
+          </rdf:rest>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment xml:lang="en">A child of a parent's first cousin (hasParent o hasFirstCousin o hasChild).</rdfs:comment>
+  <rdfs:label xml:lang="en">has second cousin</rdfs:label>
+  <rdfs:label xml:lang="ar">له قريب من الدرجة الثانية</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasSiblingInLaw">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#SymmetricProperty"/>
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#marriedTo"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <owl:propertyChainAxiom>
+    <rdf:Description>
+      <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+      <rdf:rest>
+        <rdf:Description>
+          <rdf:first rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#marriedTo"/>
+          <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+        </rdf:Description>
+      </rdf:rest>
+    </rdf:Description>
+  </owl:propertyChainAxiom>
+  <rdfs:comment xml:lang="en">A spouse's sibling, or a sibling's spouse.</rdfs:comment>
+  <rdfs:label xml:lang="en">has sibling-in-law</rdfs:label>
+  <rdfs:label xml:lang="ar">له صهر أو سلف</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#hasUncle">
+  <rdfs:domain rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:range rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:subPropertyOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasAuntOrUncle"/>
+  <rdfs:comment xml:lang="en">A male aunt-or-uncle, inferred by SWRL rule.</rdfs:comment>
+  <rdfs:label xml:lang="en">has uncle</rdfs:label>
+  <rdfs:label xml:lang="ar">له عم / خال</rdfs:label>
+</owl:ObjectProperty>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/license"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/created"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/creator"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/description"/>
+
+<owl:AnnotationProperty rdf:about="http://purl.org/dc/terms/title"/>
+
+<owl:Class rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Aunt">
+  <rdfs:subClassOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Female"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephewOrNiece"/>
+          <owl:someValuesFrom rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a female with a nephew or niece.</rdfs:comment>
+  <rdfs:label xml:lang="en">Aunt</rdfs:label>
+  <rdfs:label xml:lang="ar">عمة / خالة</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Cousin">
+  <rdfs:subClassOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasFirstCousin"/>
+          <owl:someValuesFrom rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person who has a first cousin.</rdfs:comment>
+  <rdfs:label xml:lang="en">Cousin</rdfs:label>
+  <rdfs:label xml:lang="ar">ابن العم أو الخال</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#LivingPerson">
+  <rdfs:subClassOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#isLiving"/>
+          <owl:hasValue rdf:datatype="http://www.w3.org/2001/XMLSchema#boolean">true</owl:hasValue>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a person whose isLiving value is true.</rdfs:comment>
+  <rdfs:label xml:lang="en">Living person</rdfs:label>
+  <rdfs:label xml:lang="ar">شخص على قيد الحياة</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Orphan">
+  <rdfs:subClassOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:comment xml:lang="en">Both parents are deceased (SWRL rule).</rdfs:comment>
+  <rdfs:label xml:lang="en">Orphan</rdfs:label>
+  <rdfs:label xml:lang="ar">يتيم الأبوين</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Uncle">
+  <rdfs:subClassOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Male"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephewOrNiece"/>
+          <owl:someValuesFrom rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:comment xml:lang="en">Defined class: a male with a nephew or niece.</rdfs:comment>
+  <rdfs:label xml:lang="en">Uncle</rdfs:label>
+  <rdfs:label xml:lang="ar">عم / خال</rdfs:label>
+</owl:Class>
+
+<owl:Class rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#Widowed">
+  <rdfs:subClassOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Person"/>
+  <rdfs:comment xml:lang="en">A living person whose spouse is deceased (SWRL rule).</rdfs:comment>
+  <rdfs:label xml:lang="en">Widowed person</rdfs:label>
+  <rdfs:label xml:lang="ar">أرمل / أرملة</rdfs:label>
+</owl:Class>
+
+<rdf:Description rdf:about="https://ali-ezz.github.io/lineage-ontology/lineage#siblingOf">
+  <rdfs:subPropertyOf rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+</rdf:Description>
+
+<swrl:Variable rdf:about="urn:swrl:var#a"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#f"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#m"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#n"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#p"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#u"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#x"/>
+
+<swrl:Variable rdf:about="urn:swrl:var#y"/>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#y"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#marriedTo"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:ClassAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#y"/>
+              <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#DeceasedPerson"/>
+            </swrl:ClassAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+                  <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#LivingPerson"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Widowed"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">Alive, and married to someone who has died.</rdfs:comment>
+  <rdfs:label xml:lang="en">S7 widowed</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#f"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasFather"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+              <swrl:argument2 rdf:resource="urn:swrl:var#m"/>
+              <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasMother"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#f"/>
+                  <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#DeceasedPerson"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest>
+                <swrl:AtomList>
+                  <rdf:first>
+                    <swrl:ClassAtom>
+                      <swrl:argument1 rdf:resource="urn:swrl:var#m"/>
+                      <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#DeceasedPerson"/>
+                    </swrl:ClassAtom>
+                  </rdf:first>
+                  <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+                </swrl:AtomList>
+              </rdf:rest>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:ClassAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Orphan"/>
+        </swrl:ClassAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">Both parents deceased.</rdfs:comment>
+  <rdfs:label xml:lang="en">S6 orphan</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#p"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#p"/>
+              <swrl:argument2 rdf:resource="urn:swrl:var#n"/>
+              <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasChild"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#n"/>
+                  <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Female"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#n"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasNiece"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">A female child of a sibling is a niece.</rdfs:comment>
+  <rdfs:label xml:lang="en">S5 niece</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#p"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#p"/>
+              <swrl:argument2 rdf:resource="urn:swrl:var#n"/>
+              <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasChild"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#n"/>
+                  <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Male"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#n"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasNephew"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">A male child of a sibling is a nephew.</rdfs:comment>
+  <rdfs:label xml:lang="en">S4 nephew</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#p"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#p"/>
+              <swrl:argument2 rdf:resource="urn:swrl:var#a"/>
+              <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#a"/>
+                  <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Female"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#a"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasAunt"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">A female sibling of a parent is an aunt.</rdfs:comment>
+  <rdfs:label xml:lang="en">S3 aunt</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#p"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#p"/>
+              <swrl:argument2 rdf:resource="urn:swrl:var#u"/>
+              <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:ClassAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#u"/>
+                  <swrl:classPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#Male"/>
+                </swrl:ClassAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#u"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasUncle"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">A male sibling of a parent is an uncle.</rdfs:comment>
+  <rdfs:label xml:lang="en">S2 uncle</rdfs:label>
+</swrl:Imp>
+
+<swrl:Imp>
+  <swrl:body>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#p"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest>
+        <swrl:AtomList>
+          <rdf:first>
+            <swrl:IndividualPropertyAtom>
+              <swrl:argument1 rdf:resource="urn:swrl:var#y"/>
+              <swrl:argument2 rdf:resource="urn:swrl:var#p"/>
+              <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasParent"/>
+            </swrl:IndividualPropertyAtom>
+          </rdf:first>
+          <rdf:rest>
+            <swrl:AtomList>
+              <rdf:first>
+                <swrl:DifferentIndividualsAtom>
+                  <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+                  <swrl:argument2 rdf:resource="urn:swrl:var#y"/>
+                </swrl:DifferentIndividualsAtom>
+              </rdf:first>
+              <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+            </swrl:AtomList>
+          </rdf:rest>
+        </swrl:AtomList>
+      </rdf:rest>
+    </swrl:AtomList>
+  </swrl:body>
+  <swrl:head>
+    <swrl:AtomList>
+      <rdf:first>
+        <swrl:IndividualPropertyAtom>
+          <swrl:argument1 rdf:resource="urn:swrl:var#x"/>
+          <swrl:argument2 rdf:resource="urn:swrl:var#y"/>
+          <swrl:propertyPredicate rdf:resource="https://ali-ezz.github.io/lineage-ontology/lineage#hasBloodSibling"/>
+        </swrl:IndividualPropertyAtom>
+      </rdf:first>
+      <rdf:rest rdf:resource="http://www.w3.org/1999/02/22-rdf-syntax-ns#nil"/>
+    </swrl:AtomList>
+  </swrl:head>
+  <rdfs:comment xml:lang="en">Two different people with a common parent are blood siblings.</rdfs:comment>
+  <rdfs:label xml:lang="en">S1 shared parent makes siblings</rdfs:label>
+</swrl:Imp>
+
+
+</rdf:RDF>
