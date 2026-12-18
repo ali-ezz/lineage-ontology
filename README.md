@@ -10,7 +10,7 @@
 ![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3776ab)
 [![License: MIT + CC BY 4.0](https://img.shields.io/badge/license-MIT_%2B_CC_BY_4.0-64748b)](#license)
 
-[Documentation](https://ali-ezz.github.io/lineage-ontology/lineage/) · [Quick start](#quick-start) · [Model](#model) · [Queries](#queries) · [Screenshots](#screenshots) · [Design note](docs/DESIGN.md)
+[Documentation](https://ali-ezz.github.io/lineage-ontology/lineage/) · [Quick start](#quick-start) · [Model](#model) · [Kinship extension](#kinship-extension) · [Lineage Explorer](#lineage-explorer) · [Queries](#queries) · [Screenshots](#screenshots) · [Design note](docs/DESIGN.md)
 
 </div>
 
@@ -36,7 +36,9 @@
 - **46 individuals**, 20 of them people, with **314 property assertions** and English and Arabic labels
 - **20 restrictions** using `some`, `only`, `value`, `min`, `max` and `exactly`
 - **9 DL queries** and **8 SPARQL queries**, each with a checked expected result
-- **65 of 65 automated checks** pass in `make validate`, including negative tests: a second father, a second birthplace or a female Adam each make the ontology inconsistent
+- A [kinship extension](#kinship-extension) adds **cousins, aunts and uncles, nephews, nieces and in-laws** (12 object properties, 6 classes, **7 SWRL rules**) without changing the base file
+- [Lineage Explorer](#lineage-explorer), a local web app, shows the family tree, **why** each fact was inferred, and what HermiT rejects (`make app`)
+- **102 of 102 automated checks** pass in `make validate` and **44 API tests** in `make test-app`, including negative tests: a second father, a second birthplace or a female Adam each make the ontology inconsistent
 - One Python source of truth that rebuilds the RDF/XML and Turtle files byte for byte
 
 ## The family
@@ -150,6 +152,52 @@ flowchart LR
 
 The 13 data properties, all restrictions and the class definitions are listed in the [design note](docs/DESIGN.md).
 
+## Kinship extension
+
+[`ontology/lineage-kinship.owl`](ontology/lineage-kinship.owl) imports the base ontology and adds the wider family. The base file is unchanged, and [`catalog-v001.xml`](ontology/catalog-v001.xml) resolves the import to the local copy.
+
+| Added | How it is inferred |
+|---|---|
+| `hasBloodSibling` | every `siblingOf` link, plus any two different people who share a parent (SWRL) |
+| `hasAuntOrUncle`, `hasNephewOrNiece` | chain `hasParent ∘ hasBloodSibling` and its inverse |
+| `hasFirstCousin`, `hasSecondCousin` | longer property chains |
+| `hasParentInLaw`, `hasChildInLaw`, `hasSiblingInLaw` | chains through `marriedTo`, and an inverse |
+| `hasUncle`, `hasAunt`, `hasNephew`, `hasNiece` | SWRL rules that filter by gender |
+| `Uncle`, `Aunt`, `Cousin`, `LivingPerson` | defined classes |
+| `Orphan`, `Widowed` | SWRL rules |
+
+| DL query | Instances |
+|---|---|
+| `hasFirstCousin value Omar_ElMasry` | Hana, Karim, Tarek |
+| `hasSecondCousin value Adam_ElMasry` | Salma, Ziad |
+| `Aunt` | Mona, Sara |
+| `Orphan` | Ahmed, Mona, Youssef |
+| `Widowed` | Mona |
+| `hasChildInLaw value Laila_Mostafa` | Ahmed, Aisha |
+
+Six DL and three SPARQL queries are in [`queries/kinship/`](queries/kinship). In Protégé, open `ontology/lineage-kinship.owl` from a clone, start HermiT, and use **DL Query**; the rules are listed in the **SWRLTab**. The reasons behind the design are in the [design note](docs/DESIGN.md#kinship-extension).
+
+## Lineage Explorer
+
+A local web app over both ontology files. A small Flask server loads them with Owlready2 and reasons with HermiT; the front end is plain HTML, CSS, JavaScript and SVG, and works offline. Nothing is ever written to the ontology files.
+
+```bash
+make app    # then open http://127.0.0.1:8404/
+```
+
+<table>
+<tr>
+<td width="50%" align="center"><a href="docs/screenshots/app-tree.png"><img src="docs/screenshots/app-tree.png" alt="Lineage Explorer family tree with inferred class tags" width="100%"></a><br><sub>Family tree with inferred classes</sub></td>
+<td width="50%" align="center"><a href="docs/screenshots/app-person-card.png"><img src="docs/screenshots/app-person-card.png" alt="Person card separating asserted and inferred facts" width="100%"></a><br><sub>Asserted (grey) and inferred (violet) facts</sub></td>
+</tr>
+<tr>
+<td width="50%" align="center"><a href="docs/screenshots/app-why.png"><img src="docs/screenshots/app-why.png" alt="Explanation of why two people are second cousins" width="100%"></a><br><sub><b>Why?</b> the chain behind an inference</sub></td>
+<td width="50%" align="center"><a href="docs/screenshots/app-break-it.png"><img src="docs/screenshots/app-break-it.png" alt="HermiT rejecting a second father as inconsistent" width="100%"></a><br><sub><b>Break it:</b> HermiT rejects a second father</sub></td>
+</tr>
+</table>
+
+It also has a relationship finder, one-click DL and SPARQL queries, adding a person, and a birthplace map with a timeline. Features, API and a 5-minute demo script are in [`app/README.md`](app/README.md).
+
 ## Queries
 
 ### DL query: every ancestor of Adam
@@ -214,6 +262,10 @@ git clone https://github.com/ali-ezz/lineage-ontology.git
 > [!NOTE]
 > In the stock Protégé 5.6.9 macOS download the **SPARQL Query** tab opens blank because of a packaging bug in a bundled plugin. The [screenshot notes](docs/screenshots/README.md#note-on-the-sparql-query-tab) describe a one-line fix. `make validate` runs the same SPARQL files without Protégé.
 
+### Run the web app
+
+With the same requirements as below, `make app` starts [Lineage Explorer](#lineage-explorer) on http://127.0.0.1:8404/. The first reasoning run takes a few seconds.
+
 ### Validate from the command line
 
 You need Python 3.10+, Java 17+ on your `PATH`, and `make`.
@@ -222,7 +274,7 @@ You need Python 3.10+, Java 17+ on your `PATH`, and `make`.
 make validate
 ```
 
-The first run creates `.venv` and installs the pinned requirements. HermiT ships inside Owlready2, so there is nothing else to install. `make build` regenerates the ontology files, `make docs` builds the documentation site into `site/`, and `make help` lists the targets.
+The first run creates `.venv` and installs the pinned requirements. HermiT ships inside Owlready2, so there is nothing else to install. `make build` and `make kinship` regenerate the ontology files, `make test-app` runs the app's tests, `make docs` builds the documentation site into `site/`, and `make help` lists the targets.
 
 ## Screenshots
 
@@ -272,21 +324,25 @@ The first run creates `.venv` and installs the pinned requirements. HermiT ships
 lineage-ontology/
 ├── ontology/
 │   ├── lineage.owl          RDF/XML, open this in Protégé
-│   └── lineage.ttl          Turtle, for reading and diffs
+│   ├── lineage.ttl          Turtle, for reading and diffs
+│   └── lineage-kinship.*    extension that imports the base
 ├── scripts/
 │   ├── build_ontology.py    source of truth
+│   ├── build_kinship.py     source of the extension
 │   ├── validate.py          HermiT, DL, SPARQL and structural checks
 │   └── build_docs.py        HTML documentation site (GitHub Pages)
 ├── queries/
 │   ├── dl/                  9 DL queries (Manchester syntax)
-│   └── sparql/              8 SPARQL queries
+│   ├── sparql/              8 SPARQL queries
+│   └── kinship/             6 DL and 3 SPARQL queries
+├── app/                     Lineage Explorer (Flask, static front end, tests)
 ├── results/                 generated by make validate
 ├── docs/
 │   ├── DESIGN.md            model description
-│   ├── screenshots/         Protégé captures
+│   ├── screenshots/         Protégé and app captures
 │   └── assets/              banner and social preview
 ├── report/                  project report (PDF and HTML source)
-├── .github/workflows/       CI: validate, and publish the docs site
+├── .github/workflows/       CI: validate, test, publish the docs site
 └── Makefile
 ```
 

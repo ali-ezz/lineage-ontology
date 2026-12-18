@@ -4,6 +4,21 @@ This project follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) an
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-18
+
+The base ontology is unchanged and keeps version IRI `…/lineage/1.0.0`.
+
+### Added
+
+- Kinship extension `ontology/lineage-kinship.owl` / `.ttl` (imports the base): `hasBloodSibling`, aunts and uncles, nephews and nieces, first and second cousins, in-laws, the classes `LivingPerson`, `Uncle`, `Aunt`, `Cousin`, `Orphan` and `Widowed`, and SWRL rules S1–S7.
+- Six DL and three SPARQL kinship queries; `make validate` now runs 102 checks.
+- Lineage Explorer, a local web app (`make app`), with 44 API tests (`make test-app`).
+- CI validates the extension and runs the app tests; the documentation site serves the extension files.
+
+### Fixed
+
+- Changing `requirements.txt` no longer fails when `.venv` is a symlink.
+
 ## [1.0.1] - 2026-12-18
 
 Documentation release. The ontology is unchanged and keeps version IRI `…/lineage/1.0.0`.
@@ -27,6 +42,7 @@ Documentation release. The ontology is unchanged and keeps version IRI `…/line
 - Automated validation with HermiT, run locally by `make validate` and in GitHub Actions.
 - Design note, Protégé screenshots and README.
 
-[Unreleased]: https://github.com/ali-ezz/lineage-ontology/compare/v1.0.1...HEAD
+[Unreleased]: https://github.com/ali-ezz/lineage-ontology/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/ali-ezz/lineage-ontology/compare/v1.0.1...v1.1.0
 [1.0.1]: https://github.com/ali-ezz/lineage-ontology/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/ali-ezz/lineage-ontology/releases/tag/v1.0.0

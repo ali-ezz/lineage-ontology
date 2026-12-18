@@ -12,9 +12,7 @@ make test-app       # 44 API tests (pytest)
 make test           # make validate (102 checks) + make test-app
 ```
 
-On macOS you can also double-click `Open Lineage Explorer.command` in the folder
-above the repository. It starts the server if needed, waits until it is ready
-and opens the browser. Stop the server with `pkill -f app/server.py`.
+Stop the server with `Ctrl-C`, or `pkill -f app/server.py` if it runs in the background.
 
 The ontology files are **never written**. Added people and asserted facts live
 in memory for the session only. **Reset** removes them and re-reasons the

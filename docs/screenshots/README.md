@@ -1,4 +1,6 @@
-# Protégé evidence
+# Screenshots
+
+## Protégé evidence
 
 Captured from Protégé 5.6.9 (HermiT 1.4.3.456) with `ontology/lineage.owl` loaded.
 Entities are shown by their IRI short name, so they match the queries in `queries/`.
@@ -25,7 +27,7 @@ The images are 2x renderings of the Protégé window contents (no operating-syst
 | `13-ontograf.png` | OntoGraf: classes, property arcs and sample individuals | Visualization |
 | `14-ontograf-family.png` | OntoGraf: four generations of one family line | Visualization |
 
-## Note on the SPARQL Query tab
+### Note on the SPARQL Query tab
 
 In the stock Protégé 5.6.9 macOS download the SPARQL Query tab opens blank: the bundled RDF
 library fails with `NoClassDefFoundError: com/google/common/base/Optional`. Screenshots 11–12b
@@ -35,3 +37,20 @@ were taken with a local copy of Protégé in which the line
 runs the same SPARQL files without Protégé.
 
 The OntoGraf node positions were arranged by hand-picked coordinates for readability.
+
+## Lineage Explorer
+
+The web app in [`app/`](../../app/README.md), captured at a 1280×800 viewport.
+
+| Image | What it shows |
+|---|---|
+| `app-tree.png` | Family tree of four generations with inferred class tags |
+| `app-tree-arabic.png` | The same tree with Arabic labels |
+| `app-person-card.png` | Person card: asserted facts in grey, inferred in violet |
+| `app-why.png` | Why two people are second cousins, with the axiom |
+| `app-relationship.png` | Relationship finder |
+| `app-queries.png` | Saved DL and SPARQL queries with results |
+| `app-add-person.png` | A person added in memory, with the new inferences |
+| `app-break-it.png` | HermiT rejecting a contradicting fact |
+| `app-map.png` | Birthplaces on the bundled map |
+| `app-timeline.png` | Births, marriages and deaths |
